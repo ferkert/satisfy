@@ -11,6 +11,14 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    /**
+     * Rules for new accounts, shared by the console commands and the admin interface. "." and
+     * ".." are no usernames: browsers resolve them as dot-segments in the edit and delete URLs.
+     */
+    public const USERNAME_PATTERN = '/^(?!\.{1,2}$)[a-zA-Z0-9._-]+$/D';
+
+    public const MIN_PASSWORD_LENGTH = 8;
+
     public function __construct(
         private readonly string $username,
         private readonly string $password,
@@ -40,7 +48,8 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     /**
      * Keeps the password hash out of the session: Symfony compares a CRC32C checksum of it
-     * on each request, so a password changed on the console still ends existing sessions.
+     * on each request, so a password changed on the console or under /admin/users still ends
+     * existing sessions.
      *
      * @return array<string, mixed>
      */

@@ -1,0 +1,41 @@
+{% extends "base.html.twig" %}
+{% from '_icons.html.twig' import icon %}
+
+{% block title %}Users{% endblock %}
+
+{% block lead %}
+    <p class="page-lead">Every user can read the package page and install packages with Composer. Admins also manage the repositories, the configuration and the users.</p>
+{% endblock %}
+
+{% block actions %}
+    <a href="{{ path('user_new') }}" class="btn btn-solid theme-primary">
+        {{ icon('plus-lg') }} Add user
+    </a>
+{% endblock %}
+
+{% block content %}
+    <section aria-labelledby="users-title">
+        <h2 class="section-title" id="users-title">
+            Accounts <span class="badge badge-subtle theme-secondary">{{ users|length }}</span>
+        </h2>
+
+        <ul class="list-group repo-list">
+            {% for user in users %}
+                <li class="list-group-item">
+                    <a class="repo-link" href="{{ path('user_edit', {username: user.userIdentifier}) }}">
+                        {% if user.admin %}
+                            <span class="badge badge-subtle theme-primary">Admin</span>
+                        {% else %}
+                            <span class="badge badge-subtle theme-secondary">User</span>
+                        {% endif %}
+                        <span class="repo-url font-monospace">{{ user.userIdentifier }}</span>
+                        {% if app.user and app.user.userIdentifier is same as(user.userIdentifier) %}
+                            <span class="repo-source">you</span>
+                        {% endif %}
+                        {{ icon('chevron-right') }}
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endblock %}

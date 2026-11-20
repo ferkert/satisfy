@@ -3,7 +3,7 @@ security:
     password_hashers:
         Playbloom\Security\User: 'auto'
 
-    # Accounts in users.json, managed with "bin/console satisfy:user:add|remove"
+    # Accounts in users.json, managed under /admin/users or with "bin/console satisfy:user:add|remove"
     providers:
         users:
             id: Playbloom\Security\UserProvider

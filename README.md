@@ -51,15 +51,19 @@ By default, the `satis.json` file is expected at the project root, but You can s
 
 Everything except the login page, the webhooks and the static assets needs an account: the package page, the Composer repository files and the admin interface. Users can read the package page and install packages with Composer; only admins can manage the repository under `/admin`.
 
-Accounts live in `users.json` in the project root (set `USERS_FILE` to use another path, never one inside `public/`). Passwords are stored only as hashes. Manage the accounts on the console, as the user that runs the web server:
+Accounts live in `users.json` in the project root (set `USERS_FILE` to use another path, never one inside `public/`). Passwords are stored only as hashes.
+
+Admins manage the accounts under `/admin/users` (*Users* in the navigation): add users, set a new password or the admin role, and delete users. The username cannot be changed, since it is also the Composer login. To keep at least one admin, an admin can neither delete their own account nor remove their own admin role; changing their own password keeps them signed in.
+
+The console creates the first admin and helps when no admin can sign in any more. Run it as the user that runs the web server:
 
 ```
-bin/console satisfy:user:add alice --admin   # first admin
+bin/console satisfy:user:add alice --admin   # first admin, or a new password for a locked-out one
 bin/console satisfy:user:add bob             # read-only user
 bin/console satisfy:user:remove bob
 ```
 
-`satisfy:user:add` asks for the password twice (at least 8 characters). For an existing user it sets a new password and role. Changes apply at once, also to users who are signed in.
+`satisfy:user:add` asks for the password twice. Both the console and the admin interface accept usernames of letters, digits, `.`, `_` and `-`, and passwords of at least 8 characters. For an existing user, `satisfy:user:add` sets a new password and role. Changes apply at once, also to users who are signed in.
 
 ### Composer authentication
 

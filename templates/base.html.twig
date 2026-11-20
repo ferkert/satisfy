@@ -34,6 +34,7 @@
                             {label: 'Repositories', route: 'repository', active: route starts with 'repository'},
                             {label: 'Configuration', route: 'configuration', active: route == 'configuration'},
                             {label: 'Build', route: 'satis_build', active: route starts with 'satis_build'},
+                            {label: 'Users', route: 'user', active: route starts with 'user'},
                         ] %}
                             <li class="nav-item">
                                 <a class="nav-link{{ item.active ? ' active' }}" href="{{ path(item.route) }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>

@@ -20,10 +20,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 )]
 class UserAddCommand extends Command
 {
-    public const USERNAME_PATTERN = '/^[a-zA-Z0-9._-]+$/D';
-
-    public const MIN_PASSWORD_LENGTH = 8;
-
     public function __construct(
         private readonly UserStore $store,
         private readonly UserPasswordHasherInterface $passwordHasher,
@@ -53,7 +49,7 @@ class UserAddCommand extends Command
         $username = (string) $input->getArgument('username');
         $admin = (bool) $input->getOption('admin');
 
-        if (!preg_match(self::USERNAME_PATTERN, $username)) {
+        if (!preg_match(User::USERNAME_PATTERN, $username)) {
             $io->error('The username may only contain letters, digits, ".", "_" and "-".');
 
             return Command::INVALID;
@@ -67,8 +63,8 @@ class UserAddCommand extends Command
         $password = (string) $io->askQuestion(
             $this->createPasswordQuestion('Password')
                 ->setValidator(static function (?string $value): string {
-                    if (mb_strlen((string) $value) < self::MIN_PASSWORD_LENGTH) {
-                        throw new \InvalidArgumentException(sprintf('The password must have at least %d characters.', self::MIN_PASSWORD_LENGTH));
+                    if (mb_strlen((string) $value) < User::MIN_PASSWORD_LENGTH) {
+                        throw new \InvalidArgumentException(sprintf('The password must have at least %d characters.', User::MIN_PASSWORD_LENGTH));
                     }
 
                     return (string) $value;

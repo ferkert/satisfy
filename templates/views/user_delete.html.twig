@@ -1,0 +1,21 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Delete user{% endblock %}
+
+{% block lead %}
+    <p class="page-lead">The user can no longer sign in or install packages with Composer; open browser sessions end with their next request.</p>
+{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {attr: {class: 'form-panel'}}) }}
+        <p class="delete-target font-monospace">{{ user.userIdentifier }}</p>
+
+        {{ form_errors(form) }}
+        {{ form_widget(form) }}
+
+        <div class="form-actions">
+            <button class="btn btn-solid theme-danger" type="submit">Delete user</button>
+            <a href="{{ path('user') }}" class="btn btn-text theme-secondary">Cancel</a>
+        </div>
+    {{ form_end(form) }}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html.twig" %}
+
+{# Adds a user (user is null) or edits one; the own account keeps its admin role. #}
+{% set is_self = is_self|default(false) %}
+
+{% block title %}{{ user ? 'Edit user' : 'Add user' }}{% endblock %}
+
+{% block lead %}
+    {% if user %}
+        <p class="page-lead">Signs in as <span class="font-monospace">{{ user.userIdentifier }}</span>{{ is_self ? ' (you)' }}. The username cannot be changed.
+            {%- if not is_self %} A new password or a changed role ends the user's open browser sessions.{% endif %}</p>
+    {% else %}
+        <p class="page-lead">The user can sign in at once, in the browser and with Composer.</p>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {attr: {class: 'form-panel'}}) }}
+        {{ form_errors(form) }}
+
+        {% if form.username is defined %}
+            {{ form_row(form.username) }}
+        {% endif %}
+        {{ form_row(form.plainPassword) }}
+
+        {% if is_self %}
+            {# shown disabled, the hidden field after it keeps the role; the controller rejects a removal #}
+            {{ form_row(form.admin, {disabled: true, checked: true, help: 'Your own account always stays an admin.'}) }}
+            <input type="hidden" name="{{ form.admin.vars.full_name }}" value="{{ form.admin.vars.value }}">
+        {% else %}
+            {{ form_row(form.admin) }}
+        {% endif %}
+
+        <div class="form-actions">
+            <button class="btn btn-solid theme-primary" type="submit">{{ user ? 'Save changes' : 'Add user' }}</button>
+            <a href="{{ path('user') }}" class="btn btn-text theme-secondary">Cancel</a>
+            {% if user and not is_self %}
+                <a href="{{ path('user_delete', {username: user.userIdentifier}) }}" class="btn btn-outline theme-danger ms-auto">Delete user</a>
+            {% endif %}
+        </div>
+    {{ form_end(form) }}
+{% endblock %}
