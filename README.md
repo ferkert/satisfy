@@ -13,7 +13,7 @@
 Satisfy provides:
 
 * a Web UI: A CRUD to manage your satis configuration file
-* a simple security layer with a login form
+* user accounts: a login form for the browser, HTTP Basic for Composer
 * a webhook endpoints for the most popular version control systems
 * Satis itself
 
@@ -47,31 +47,51 @@ By default, the `satis.json` file is expected at the project root, but You can s
 
 * Customize `config/parameters.yml` according to your needs. It is created from `config/parameters.yml.dist` on `composer install` and overrides the defaults from `config/services.yaml`.
 
-### Security
+### Users
 
-You can restrict the access setting `admin.auth` parameter (in `config/parameters.yml`) to `true`. Set authorized users in `admin.users` config array. Passwords are stored in plain text:
+Everything except the login page, the webhooks and the static assets needs an account: the package page, the Composer repository files and the admin interface. Users can read the package page and install packages with Composer; only admins can manage the repository under `/admin`.
 
-```yaml
-parameters:
-    admin.auth: true
-    admin.users:
-        admin:
-            password: change-me
-            roles: ROLE_ADMIN
+Accounts live in `users.json` in the project root (set `USERS_FILE` to use another path, never one inside `public/`). Passwords are stored only as hashes. Manage the accounts on the console, as the user that runs the web server:
+
 ```
+bin/console satisfy:user:add alice --admin   # first admin
+bin/console satisfy:user:add bob             # read-only user
+bin/console satisfy:user:remove bob
+```
+
+`satisfy:user:add` asks for the password twice (at least 8 characters). For an existing user it sets a new password and role. Changes apply at once, also to users who are signed in.
+
+### Composer authentication
+
+Composer authenticates with HTTP Basic, using the same accounts. Without stored credentials it asks for a username and password; to store them for the repository's host:
+
+```
+composer config --global http-basic.satis.example.org <username> <password>
+```
+
+### Upgrading from a version without users
+
+Earlier versions built the repository into `public/`, had an optional login (`admin.auth`) and let Composer in without credentials. After updating:
+
+1. Delete the old build files from `public/`: `packages.json`, `index.html`, `p2/`, `include/` and an archive directory, if it is there. The web server serves them without a login; the admin interface warns while `public/packages.json` exists.
+2. Create the first admin: `bin/console satisfy:user:add <name> --admin`.
+3. Configure Composer credentials on every client that uses the repository (see [Composer authentication](#composer-authentication)).
+4. Save the configuration once (*Configuration → Save configuration*) and run a build. Until then, an old `satis.json` keeps `"output-dir": "public"`, and a plain `bin/satis build` still writes there.
+5. Remove `admin.auth` and `admin.users` (plain-text passwords) from `config/parameters.yml`.
+6. Update calls of `satisfy:rebuild`: the `output-dir` argument is gone, so `satisfy:rebuild satis.json <dir>` would now treat `<dir>` as a package name. Use `satisfy:rebuild [file] [packages…]`.
 
 ## Run Satisfy
 
-Create a web server pointing to the `public` directory. Browse to »/admin/« to manage the `satis.json`. To serve the `package.json` it is required to run Satis first.
+Create a web server pointing to the `public` directory and create a first admin (see [Users](#users)). Browse to »/admin/« to manage the `satis.json`. The repository is available after the first Satis build.
 
 ### Satis packages definition generation
 
 Since Satisfy does only manages the Satis configuration file, it is necessary to build the package definitions using Satis.
 
-A bin shortcut to Satis is already included in Satisfy, so run the following command to generate the files in the web folder.
+A bin shortcut to Satis is already included in Satisfy. Satis writes the repository to `var/repository`, outside the document root; Satisfy serves the files from there to signed-in users only. The output directory is fixed, any `output-dir` in `satis.json` is ignored and replaced when the configuration is saved.
 
- ```
-./bin/satis build
+```
+./bin/satis build satis.json var/repository
 ```
 
 ### Automatically build a single package using WebHooks
@@ -93,7 +113,7 @@ Bootstrap 6 relies on recent CSS features (cascade layers, `light-dark()`, relat
 
 ### Package page
 
-Satis writes the public package page (`public/index.html`) during the build. Satisfy ships its own template for it, `templates/package_page.html.twig`, in the style of the admin interface: a package filter, versions that copy their require line, and package details.
+Satis writes the package page (`var/repository/index.html`) during the build, and Satisfy serves it at the root URL. Satisfy ships its own template for it, `templates/package_page.html.twig`, in the style of the admin interface: a package filter, versions that copy their require line, and package details.
 
 New configurations use this template automatically. For an existing `satis.json`, set *Configuration → Twig template* to `templates/package_page.html.twig` (`"twig-template"` in `satis.json`) and run a build. Leave the field empty to get the default Satis page.
 

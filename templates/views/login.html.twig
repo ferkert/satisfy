@@ -7,7 +7,7 @@
 {% block content %}
     <div class="login">
         <h1>Sign in</h1>
-        <p class="page-lead">Sign in to manage this package repository.</p>
+        <p class="page-lead">Sign in to use this package repository.</p>
 
         <form action="{{ path('login') }}" method="post" class="form-panel">
             {% if error %}
@@ -21,6 +21,7 @@
                 <label class="form-label" for="password">Password</label>
                 <input type="password" id="password" name="_password" class="form-control" autocomplete="current-password" required>
             </div>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
             <button class="btn btn-solid theme-primary w-100" type="submit">Sign in</button>
         </form>
     </div>

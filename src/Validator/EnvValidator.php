@@ -2,7 +2,7 @@
 
 namespace Playbloom\Validator;
 
-use Playbloom\Service\Manager;
+use Playbloom\Model\Configuration;
 use Symfony\Component\Filesystem\Filesystem;
 
 class EnvValidator
@@ -13,19 +13,20 @@ class EnvValidator
 
     private string $composerHome;
 
-    private string $outputDir;
-
-    public function __construct(string $root, string $satisFilename, string $composerHome, Manager $manager)
+    public function __construct(string $root, string $satisFilename, string $composerHome)
     {
         $this->basePath = $root;
         $this->satisFilename = $satisFilename;
         $this->composerHome = $composerHome;
-        $this->outputDir = $manager->getConfig()->getOutputDir();
     }
 
     public function validate(): void
     {
         $filesystem = new Filesystem();
+        // builds from before var/repository: the web server serves them without a login
+        if (file_exists($this->basePath . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'packages.json')) {
+            throw new \RuntimeException('Old build files in public/ (packages.json, index.html, p2/, include/, archives) are publicly reachable without login and must be deleted');
+        }
         if (!is_file($this->satisFilename)) {
             throw new \RuntimeException('Missing satis configuration file');
         }
@@ -33,12 +34,10 @@ class EnvValidator
             throw new \RuntimeException('Satis configuration file is read-only');
         }
 
-        $outputDir = $this->outputDir;
-        if (!$filesystem->isAbsolutePath($outputDir)) {
-            $outputDir = $this->basePath . DIRECTORY_SEPARATOR . $outputDir;
-        }
-        if (!is_writable($outputDir)) {
-            throw new \RuntimeException('Output (WEB) directory is read-only or missing');
+        // a missing output directory is fine, Satis creates it on the first build
+        $outputDir = $this->basePath . DIRECTORY_SEPARATOR . Configuration::OUTPUT_DIR;
+        if (file_exists($outputDir) && !is_writable($outputDir)) {
+            throw new \RuntimeException('Output directory ' . Configuration::OUTPUT_DIR . ' is read-only');
         }
         $composerHome = $this->composerHome;
         if (!$filesystem->isAbsolutePath($composerHome)) {

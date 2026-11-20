@@ -1,9 +1,13 @@
 {% extends "base.html.twig" %}
 
-{% block title %}Sign-in failed{% endblock %}
+{% block title %}Access denied{% endblock %}
+
+{% block lead %}
+    <p class="page-lead">Your account can browse the package page and install packages with Composer. Managing the repository needs an admin account.</p>
+{% endblock %}
 
 {% block content %}
-    <div class="alert theme-danger" role="alert">
-        Satisfy could not authenticate you. Check your username and password and sign in again.
+    <div class="form-actions">
+        <a href="{{ path('index') }}" class="btn btn-solid theme-primary">Package page</a>
     </div>
 {% endblock %}

@@ -4,21 +4,19 @@ namespace Playbloom\Tests\Validator;
 
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Model\Configuration;
-use Playbloom\Service\Manager;
 use Playbloom\Validator\EnvValidator;
 
 class EnvValidatorTest extends TestCase
 {
     public function testRelativeComposerHomeIsResolvedAgainstProjectRoot(): void
     {
+        // without var/repository: Satis creates the output directory on the first build
         $root = vfsStream::setup('root', null, [
             'satis.json' => '{}',
-            'public' => [],
             'var' => ['composer' => []],
         ]);
 
-        $validator = new EnvValidator($root->url(), $root->url() . '/satis.json', 'var/composer', $this->createManager());
+        $validator = new EnvValidator($root->url(), $root->url() . '/satis.json', 'var/composer');
 
         $this->expectNotToPerformAssertions();
         $validator->validate();
@@ -26,19 +24,11 @@ class EnvValidatorTest extends TestCase
 
     public function testMissingComposerHomeIsReported(): void
     {
-        $root = vfsStream::setup('root', null, ['satis.json' => '{}', 'public' => []]);
+        $root = vfsStream::setup('root', null, ['satis.json' => '{}']);
 
-        $validator = new EnvValidator($root->url(), $root->url() . '/satis.json', 'var/composer', $this->createManager());
+        $validator = new EnvValidator($root->url(), $root->url() . '/satis.json', 'var/composer');
 
         $this->expectExceptionMessage('Missing composer home directory');
         $validator->validate();
-    }
-
-    private function createManager(): Manager
-    {
-        $manager = $this->createStub(Manager::class);
-        $manager->method('getConfig')->willReturn(new Configuration());
-
-        return $manager;
     }
 }

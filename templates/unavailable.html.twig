@@ -7,8 +7,12 @@
 {% endblock %}
 
 {% block content %}
-    <div class="form-actions">
-        <a href="{{ path('satis_build') }}" class="btn btn-solid theme-primary">Build packages</a>
-        <a href="{{ path('repository') }}" class="btn btn-outline theme-secondary">Manage repositories</a>
-    </div>
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="form-actions">
+            <a href="{{ path('satis_build') }}" class="btn btn-solid theme-primary">Build packages</a>
+            <a href="{{ path('repository') }}" class="btn btn-outline theme-secondary">Manage repositories</a>
+        </div>
+    {% else %}
+        <p class="section-text">Ask an administrator of this repository to run a build.</p>
+    {% endif %}
 {% endblock %}

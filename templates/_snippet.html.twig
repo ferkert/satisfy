@@ -14,3 +14,14 @@
     ]
 }
 {%- endmacro %}
+
+{#
+ # The Composer command that stores a user's credentials for the host of this repository, so
+ # Composer stops asking for them. The host is the URL's authority, including a port.
+ #
+ # Usage: {% from '_snippet.html.twig' import composer_auth %} … {{ composer_auth(url) }}
+ #}
+{% macro composer_auth(url) -%}
+{%- set host = (url|split('/'))[2] ?? url -%}
+composer config --global <span class="text-nowrap">http-basic.{{ host }}</span> <span class="tok-key">&lt;username&gt;</span> <span class="tok-key">&lt;password&gt;</span>
+{%- endmacro %}

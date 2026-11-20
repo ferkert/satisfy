@@ -19,32 +19,36 @@
 
     <header class="app-header">
         <div class="container app-header-inner">
-            <a class="app-brand" href="{{ path('repository') }}">
+            <a class="app-brand" href="{{ is_granted('ROLE_ADMIN') ? path('repository') : path('index') }}">
                 {{ icon('box-seam') }}
                 <span>Satisfy</span>
             </a>
-            {% if satis.name %}
+            {% if is_granted('ROLE_USER') and satis.name %}
                 <span class="app-repo-name font-monospace">{{ satis.name }}</span>
             {% endif %}
 
-            <nav class="app-nav" aria-label="Main">
-                <ul class="nav nav-underline">
-                    {% for item in [
-                        {label: 'Repositories', route: 'repository', active: route starts with 'repository'},
-                        {label: 'Configuration', route: 'configuration', active: route == 'configuration'},
-                        {label: 'Build', route: 'satis_build', active: route starts with 'satis_build'},
-                    ] %}
-                        <li class="nav-item">
-                            <a class="nav-link{{ item.active ? ' active' }}" href="{{ path(item.route) }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
-                        </li>
-                    {% endfor %}
-                </ul>
-            </nav>
+            {% if is_granted('ROLE_ADMIN') %}
+                <nav class="app-nav" aria-label="Main">
+                    <ul class="nav nav-underline">
+                        {% for item in [
+                            {label: 'Repositories', route: 'repository', active: route starts with 'repository'},
+                            {label: 'Configuration', route: 'configuration', active: route == 'configuration'},
+                            {label: 'Build', route: 'satis_build', active: route starts with 'satis_build'},
+                        ] %}
+                            <li class="nav-item">
+                                <a class="nav-link{{ item.active ? ' active' }}" href="{{ path(item.route) }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.label }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
 
             <div class="app-header-end">
-                <a class="btn btn-sm btn-text theme-secondary" href="{{ path('index') }}">
-                    Package page {{ icon('box-arrow-up-right') }}
-                </a>
+                {% if is_granted('ROLE_USER') %}
+                    <a class="btn btn-sm btn-text theme-secondary" href="{{ path('index') }}">
+                        Package page {{ icon('box-arrow-up-right') }}
+                    </a>
+                {% endif %}
                 {% if is_granted('IS_AUTHENTICATED_FULLY') %}
                     <a class="btn btn-sm btn-text theme-secondary" href="{{ path('_logout_main') }}">
                         {{ icon('box-arrow-right') }} Log out

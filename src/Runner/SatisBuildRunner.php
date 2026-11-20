@@ -3,8 +3,8 @@
 namespace Playbloom\Runner;
 
 use Playbloom\Event\BuildEvent;
+use Playbloom\Model\Configuration;
 use Playbloom\Process\ProcessFactory;
-use Playbloom\Service\Manager;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
 use Symfony\Component\Process\Exception\RuntimeException;
@@ -19,14 +19,11 @@ class SatisBuildRunner
 
     protected LockInterface $lock;
 
-    protected Manager $manager;
-
-    public function __construct(string $satisFilename, LockFactory $buildLockFactory, ProcessFactory $processFactory, Manager $manager)
+    public function __construct(string $satisFilename, LockFactory $buildLockFactory, ProcessFactory $processFactory)
     {
         $this->satisFilename = $satisFilename;
         $this->lock = $buildLockFactory->createLock('build');
         $this->processFactory = $processFactory;
-        $this->manager = $manager;
     }
 
     public function setProcessFactory(ProcessFactory $processFactory): self
@@ -86,9 +83,8 @@ class SatisBuildRunner
     protected function getCommandLine(?string $repositoryUrl = null): array
     {
         $command = ['bin/satis', 'build'];
-        $configuration = $this->manager->getConfig();
-        $outputDir = $configuration->getOutputDir();
-        array_push($command, $this->satisFilename, $outputDir, '--skip-errors', '--no-ansi', '--verbose');
+        // relative to the project root, the working directory of the build process
+        array_push($command, $this->satisFilename, Configuration::OUTPUT_DIR, '--skip-errors', '--no-ansi', '--verbose');
         if (!empty($repositoryUrl)) {
             $command[] = sprintf('--repository-url=%s', $repositoryUrl);
             // keep it while satis fails to build with one repo dependencies

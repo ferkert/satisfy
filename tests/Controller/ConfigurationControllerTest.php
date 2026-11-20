@@ -3,11 +3,14 @@
 namespace Playbloom\Tests\Controller;
 
 use org\bovigo\vfs\vfsStream;
+use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
 class ConfigurationControllerTest extends WebTestCase
 {
+    use UserTrait;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -17,6 +20,7 @@ class ConfigurationControllerTest extends WebTestCase
     public function testSubmitDefaultValues()
     {
         $client = self::createClient();
+        self::loginAdmin($client);
         $crawler = $client->request('GET', '/admin/configuration');
         $response = $client->getResponse();
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
@@ -38,6 +42,7 @@ class ConfigurationControllerTest extends WebTestCase
         ];
 
         $client = self::createClient();
+        self::loginAdmin($client);
         $client->request('POST', '/admin/configuration', $values);
         $response = $client->getResponse();
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
@@ -56,7 +61,11 @@ class ConfigurationControllerTest extends WebTestCase
      */
     public function testAddSeveralCollectionEntriesAtOnce(): void
     {
+        // an output-dir from an older satis.json is replaced when saving
+        file_put_contents('vfs://root/satis.json', json_encode(['name' => 'test/test', 'output-dir' => 'public']));
+
         $client = self::createClient();
+        self::loginAdmin($client);
         $crawler = $client->request('GET', '/admin/configuration');
         $token = $crawler->filterXPath('//form')->form()->get('configuration[_token]')->getValue();
 
@@ -64,7 +73,6 @@ class ConfigurationControllerTest extends WebTestCase
             '_token' => $token,
             'name' => 'test/test',
             'homepage' => 'http://test.com',
-            'outputDir' => 'public',
             'require' => [
                 ['package' => 'acme/one', 'constraint' => '^1.0'],
                 ['package' => 'acme/two', 'constraint' => '^2.0'],
@@ -85,6 +93,7 @@ class ConfigurationControllerTest extends WebTestCase
         self::assertSame(['acme/one' => '^1.0', 'acme/two' => '^2.0'], $saved['require']);
         self::assertSame(['acme/one' => 'alpha', 'acme/two' => 'beta'], $saved['minimum-stability-per-package']);
         self::assertSame(['acme/old' => 'acme/new', 'acme/older' => true], $saved['abandoned']);
+        self::assertSame('var/repository', $saved['output-dir']);
     }
 
     protected function getMinimalValues(): array

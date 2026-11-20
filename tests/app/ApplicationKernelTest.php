@@ -2,29 +2,36 @@
 
 namespace Playbloom\Tests\app;
 
+use org\bovigo\vfs\vfsStream;
+use Playbloom\Model\Configuration;
+use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Response;
 
 class ApplicationKernelTest extends WebTestCase
 {
+    use UserTrait;
+
     public function testUnavailablePageWhenIndexMissing(): void
     {
+        vfsStream::setup();
         $client = self::createClient();
-        $webDir = $client->getContainer()->getParameter('kernel.project_dir').'/public';
+        $client->loginUser(self::createUser('reader'));
+        $outputDir = $client->getContainer()->getParameter('kernel.project_dir').'/'.Configuration::OUTPUT_DIR;
         $filesystem = new Filesystem();
-        if ($filesystem->exists($webDir.'/index.html')) {
-            $filesystem->rename($webDir.'/index.html', $renamed = $webDir.'/_index.html');
+        if ($filesystem->exists($outputDir.'/index.html')) {
+            $filesystem->rename($outputDir.'/index.html', $renamed = $outputDir.'/_index.html');
         }
 
         try {
-            $crawler = $client->request('GET', '/');
+            $client->request('GET', '/');
             $response = $client->getResponse();
             $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
             self::assertPageTitleSame('Composer Repository currently not available');
         } finally {
             if (isset($renamed)) {
-                $filesystem->rename($renamed, $webDir.'/index.html');
+                $filesystem->rename($renamed, $outputDir.'/index.html');
             }
         }
     }

@@ -358,6 +358,17 @@ body {
         color: var(--app-lilac-light);
     }
 
+    /* Composer credentials command below the composer.json snippet */
+    .snippet-auth {
+        padding: 1rem 1.25rem 0;
+        border-top: 1px solid oklch(100% 0 0 / 11%);
+    }
+
+    .snippet-auth .snippet-code {
+        padding-inline: 0;
+        white-space: pre-wrap;
+    }
+
     .tok-str {
         color: var(--app-on-night);
     }

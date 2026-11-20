@@ -109,14 +109,6 @@ class ConfigurationType extends AbstractType
                 'required' => false,
                 'help' => 'Filename of the include file. Default: include/all${SHA1_HASH}.json',
             ])
-            ->add('outputDir', TextType::class, [
-                'required' => true,
-                'constraints' => [
-                    new Assert\NotBlank(),
-                ],
-                'empty_data' => Configuration::DEFAULT_OUTPUT_DIR,
-                'help' => 'Where the build writes the repository files, unless the build command is given another path.',
-            ])
             ->add('outputHtml', Type\CheckboxType::class, [
                 'required' => false,
                 'label' => 'Output HTML',

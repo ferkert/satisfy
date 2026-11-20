@@ -9,14 +9,11 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 abstract class AbstractProtectedController extends AbstractController
 {
     /**
-     * Check admin access.
+     * Check admin access. access_control already requires ROLE_ADMIN for /admin; this keeps
+     * the controllers safe if that rule changes.
      */
     protected function checkAccess(): void
     {
-        if (!$this->getParameter('admin.auth')) {
-            return;
-        }
-
         $this->denyAccessUnlessGranted('ROLE_ADMIN');
     }
 

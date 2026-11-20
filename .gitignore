@@ -9,6 +9,7 @@ config/parameters.yml
 /.composer
 .phpunit.cache
 /auth.json
+/users.json
 
 # Satis default configuration
 satis.json

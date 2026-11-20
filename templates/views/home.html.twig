@@ -1,6 +1,6 @@
 {% extends "base.html.twig" %}
 {% from '_icons.html.twig' import icon %}
-{% from '_snippet.html.twig' import composer_snippet %}
+{% from '_snippet.html.twig' import composer_snippet, composer_auth %}
 
 {% block title %}Repositories{% endblock %}
 
@@ -29,6 +29,10 @@
             </button>
         </div>
         <pre class="snippet-code"><code id="composer-snippet">{{ composer_snippet(config.repositories[0].url) }}</code></pre>
+        <div class="snippet-auth">
+            <p class="section-text">Composer asks for a username and password. To store them for this host:</p>
+            <pre class="snippet-code"><code>{{ composer_auth(config.repositories[0].url) }}</code></pre>
+        </div>
     </section>
 
     <section aria-labelledby="repositories-title">

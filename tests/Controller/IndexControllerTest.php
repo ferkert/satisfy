@@ -6,6 +6,7 @@ use org\bovigo\vfs\vfsStream;
 use Playbloom\Controller\IndexController;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 
 class IndexControllerTest extends KernelTestCase
 {
@@ -18,20 +19,25 @@ class IndexControllerTest extends KernelTestCase
         self::assertStringContainsString('Composer Repository currently not available', (string) $response->getContent());
     }
 
-    public function testBuiltIndexIsServed(): void
+    public function testBuiltIndexIsServedWithoutAdminPartsForUsers(): void
     {
-        $root = vfsStream::setup('root', null, ['public' => ['index.html' => '<html>packages</html>']]);
+        $index = '<html>packages<!-- admin --><a href="admin">Manage</a><!-- /admin --></html>';
+        $root = vfsStream::setup('root', null, ['var' => ['repository' => ['index.html' => $index]]]);
 
-        $response = $this->createController($root->url())->indexAction();
-
-        self::assertSame('<html>packages</html>', $response->getContent());
+        self::assertSame('<html>packages</html>', $this->createController($root->url())->indexAction()->getContent());
+        self::assertSame($index, $this->createController($root->url(), true)->indexAction()->getContent());
     }
 
-    private function createController(string $projectDir): IndexController
+    private function createController(string $projectDir, bool $admin = false): IndexController
     {
         $container = self::getContainer();
+        $authorizationChecker = $this->createStub(AuthorizationCheckerInterface::class);
+        $authorizationChecker->method('isGranted')->willReturn($admin);
         $controller = new IndexController($projectDir);
-        $controller->setContainer(new ServiceLocator(['twig' => static fn () => $container->get('twig')]));
+        $controller->setContainer(new ServiceLocator([
+            'twig' => static fn () => $container->get('twig'),
+            'security.authorization_checker' => static fn () => $authorizationChecker,
+        ]));
 
         return $controller;
     }

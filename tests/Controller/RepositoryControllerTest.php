@@ -3,6 +3,7 @@
 namespace Playbloom\Tests\Controller;
 
 use org\bovigo\vfs\vfsStreamFile;
+use Playbloom\Tests\Traits\UserTrait;
 use Playbloom\Tests\Traits\VfsTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -10,6 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class RepositoryControllerTest extends WebTestCase
 {
+    use UserTrait;
     use VfsTrait;
 
     protected function setUp(): void
@@ -27,6 +29,7 @@ class RepositoryControllerTest extends WebTestCase
     public function testRepositoryIndex()
     {
         $client = self::createClient();
+        self::loginAdmin($client);
         $crawler = $client->request('GET', '/admin');
         $response = $client->getResponse();
 
@@ -44,6 +47,7 @@ class RepositoryControllerTest extends WebTestCase
     {
         $client = self::createClient();
         $client->disableReboot();
+        self::loginAdmin($client);
         $crawler = $client->request('GET', '/admin/new');
         $response = $client->getResponse();
 
@@ -112,6 +116,7 @@ class RepositoryControllerTest extends WebTestCase
     public function testUploadWithoutFileShowsValidationError(): void
     {
         $client = self::createClient();
+        self::loginAdmin($client);
         $crawler = $client->request('GET', '/admin/upload');
         $this->assertEquals(Response::HTTP_OK, $client->getResponse()->getStatusCode());
 

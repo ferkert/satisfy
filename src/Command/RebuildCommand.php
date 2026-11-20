@@ -2,8 +2,8 @@
 
 namespace Playbloom\Command;
 
-use Composer\Json\JsonFile;
 use Composer\Satis\Console\Application;
+use Playbloom\Model\Configuration;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -22,6 +22,8 @@ class RebuildCommand extends Command
     public function __construct(
         #[Autowire('%satis_filename%')]
         private readonly string $satisFilename,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
     ) {
         parent::__construct();
     }
@@ -31,7 +33,6 @@ class RebuildCommand extends Command
         $this
             ->setHelp('')
             ->addArgument('file', InputArgument::OPTIONAL, 'Json file to use', './satis.json')
-            ->addArgument('output-dir', InputArgument::OPTIONAL, 'Location where to output built files', null)
             ->addArgument(
                 'packages',
                 InputArgument::IS_ARRAY | InputArgument::OPTIONAL,
@@ -53,15 +54,9 @@ class RebuildCommand extends Command
     {
         $configFile = $this->satisFilename;
         $lifetime = (int)$input->getOption('lifetime');
-        $outputDir = $input->getArgument('output-dir');
+        $outputDir = $this->projectDir . '/' . Configuration::OUTPUT_DIR;
 
         if (!empty($lifetime) && is_file($configFile)) {
-            if (!$outputDir) {
-                $file = new JsonFile($configFile);
-                $config = $file->read();
-                $outputDir = $config['output-dir'] ?? null;
-            }
-
             $modifiedAt = filemtime($configFile);
             $lastUpdate = @filemtime($outputDir . '/packages.json');
             if ($modifiedAt < $lastUpdate && time() - $lastUpdate < $lifetime) {

@@ -2,6 +2,7 @@
 
 namespace Playbloom\Controller;
 
+use Playbloom\Model\Configuration;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,11 +19,17 @@ class IndexController extends AbstractController
     #[Route('/', name: 'index')]
     public function indexAction(): Response
     {
-        $indexFile = $this->projectDir . '/public/index.html';
+        $indexFile = $this->projectDir . '/' . Configuration::OUTPUT_DIR . '/index.html';
         if (!file_exists($indexFile)) {
             return $this->render('unavailable.html.twig');
         }
 
-        return new Response(file_get_contents($indexFile));
+        $html = (string) file_get_contents($indexFile);
+        // the package page marks admin-only parts, see templates/package_page.html.twig
+        if (!$this->isGranted('ROLE_ADMIN')) {
+            $html = (string) preg_replace('#<!-- admin -->.*?<!-- /admin -->#s', '', $html);
+        }
+
+        return new Response($html);
     }
 }

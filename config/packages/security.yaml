@@ -1,38 +1,56 @@
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
-        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'plaintext'
-    # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
-    providers:
-        users_in_memory:
-            memory:
-                users: "%admin.users%"
-    firewalls:
-        dev:
-            pattern: ^/(_(profiler|wdt)|css|images|js)/
-            security: false
-        main:
-            lazy: true
-            provider: users_in_memory
+        Playbloom\Security\User: 'auto'
 
+    # Accounts in users.json, managed with "bin/console satisfy:user:add|remove"
+    providers:
+        users:
+            id: Playbloom\Security\UserProvider
+
+    firewalls:
+        # files the web server normally serves directly from public/
+        dev:
+            pattern: ^/((_(profiler|wdt)|css|images|js|fonts)/|favicon\.ico$)
+            security: false
+        # VCS webhooks are public; they verify a secret only when one is configured
+        webhook:
+            pattern: ^/webhook/
+            security: false
+        # browser: the package page and the admin interface, with a login form and a session
+        main:
+            pattern: ^/($|login|logout|admin)
+            lazy: true
+            provider: users
             form_login:
                 login_path: login
                 check_path: login
-                default_target_path: repository
-                remember_me: true
+                default_target_path: index
+                enable_csrf: true
             logout:
-                path: /admin/logout
-                target: /
+                path: /logout
+                target: login
+            access_denied_handler: Playbloom\Security\AccessDeniedHandler
+        # Composer: every other path (packages.json, p2/, include/, archives), stateless with
+        # HTTP Basic, so missing or wrong credentials get a 401 instead of a redirect
+        composer:
+            stateless: true
+            provider: users
+            http_basic:
+                realm: Satisfy
 
-            # activate different ways to authenticate
-            # https://symfony.com/doc/current/security.html#the-firewall
-
-            # https://symfony.com/doc/current/security/impersonating_user.html
-            # switch_user: true
-
-    # Easy way to control access for large sections of your site
-    # Note: Only the *first* access control that matches will be used
+    # Only the first access control that matches is used
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/, roles: ROLE_USER }
 
+when@test:
+    security:
+        password_hashers:
+            # the lowest cost the hashers allow, to keep the tests fast
+            Playbloom\Security\User:
+                algorithm: auto
+                cost: 4
+                time_cost: 3
+                memory_cost: 10

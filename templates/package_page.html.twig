@@ -1,5 +1,6 @@
 {#
- # Package page (public/index.html), rendered by Satis during the build, not by Symfony.
+ # Package page (var/repository/index.html), rendered by Satis during the build, not by Symfony.
+ # Satisfy serves it at its root URL to signed-in users.
  #
  # Enabled with "twig-template": "templates/package_page.html.twig" in satis.json
  # (Configuration → Twig template). Satis loads templates from this directory, so the
@@ -7,9 +8,11 @@
  # name, url, description, packages, dependencies, blockIndexing.
  #
  # Asset paths are relative because Satisfy serves this file at its root URL.
+ # Satisfy removes everything between <!-- admin --> and <!-- /admin --> for users without the
+ # admin role (IndexController), since this static page cannot check roles itself.
  #}
 {%- from '_icons.html.twig' import icon -%}
-{%- from '_snippet.html.twig' import composer_snippet -%}
+{%- from '_snippet.html.twig' import composer_snippet, composer_auth -%}
 {%- from _self import version_button, package_name -%}
 {%- set title = name|default('Composer repository') -%}
 <!DOCTYPE html>
@@ -36,7 +39,10 @@
                 <span>Composer repository</span>
             </a>
             <div class="app-header-end">
-                <a class="btn btn-sm btn-text theme-secondary" href="admin">Manage repository</a>
+                <!-- admin --><a class="btn btn-sm btn-text theme-secondary" href="admin">Manage repository</a><!-- /admin -->
+                <a class="btn btn-sm btn-text theme-secondary" href="logout">
+                    {{ icon('box-arrow-right') }} Log out
+                </a>
             </div>
         </div>
     </header>
@@ -62,6 +68,10 @@
                         </button>
                     </div>
                     <pre class="snippet-code"><code id="composer-snippet">{{ composer_snippet(url) }}</code></pre>
+                    <div class="snippet-auth">
+                        <p class="section-text">Composer asks for a username and password. To store them for this host:</p>
+                        <pre class="snippet-code"><code>{{ composer_auth(url) }}</code></pre>
+                    </div>
                 </section>
             </div>
         </div>

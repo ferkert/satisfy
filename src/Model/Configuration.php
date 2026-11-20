@@ -14,7 +14,11 @@ use Webmozart\Assert\Assert;
  */
 class Configuration
 {
-    public const DEFAULT_OUTPUT_DIR = 'public';
+    /**
+     * Where Satis writes the repository, relative to the project root (where Satis runs). It is
+     * outside the document root: Satisfy serves the files only to signed-in users.
+     */
+    public const OUTPUT_DIR = 'var/repository';
 
     /** Satisfy's template for the package page, relative to the project root (where Satis runs). */
     public const DEFAULT_TWIG_TEMPLATE = 'templates/package_page.html.twig';
@@ -33,12 +37,6 @@ class Configuration
      * @var string
      */
     private $homepage = 'http://localhost';
-
-    /**
-     * @var string
-     */
-    #[SerializedName('output-dir')]
-    private $outputDir = self::DEFAULT_OUTPUT_DIR;
 
     /**
      * @var bool
@@ -204,16 +202,13 @@ class Configuration
     }
 
     /**
-     * @return string|null
+     * Always Configuration::OUTPUT_DIR: an "output-dir" from satis.json is ignored when loading
+     * and replaced when saving.
      */
-    public function getOutputDir()
+    #[SerializedName('output-dir')]
+    public function getOutputDir(): string
     {
-        return $this->outputDir;
-    }
-
-    public function setOutputDir(string $outputDir): void
-    {
-        $this->outputDir = $outputDir;
+        return self::OUTPUT_DIR;
     }
 
     public function isOutputHtml(): bool
