@@ -17,9 +17,10 @@ security:
         webhook:
             pattern: ^/webhook/
             security: false
-        # browser: the package page and the admin interface, with a login form and a session
+        # browser: the package page, the package detail pages and the admin interface, with a
+        # login form and a session (packages.json is not under packages/ and stays with Composer)
         main:
-            pattern: ^/($|login|logout|admin)
+            pattern: ^/($|login|logout|admin|packages/)
             lazy: true
             provider: users
             form_login:

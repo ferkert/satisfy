@@ -1,0 +1,176 @@
+{#
+ # Detail page of a package (PackageController), after the package pages of packagist.org: the
+ # install command, the dependencies of the selected version, links, metadata and all versions.
+ # version is the selected Composer\Package\CompletePackage, versions all of them, branches first.
+ #}
+{% extends 'base.html.twig' %}
+{% from '_icons.html.twig' import icon %}
+{% from '_package.html.twig' import package_name %}
+{% from _self import link, package_link %}
+
+{% set latest_stable = versions|filter(item => item.stability == 'stable')|first %}
+{% set alias = version.extra['branch-alias'][version.prettyVersion] ?? null %}
+{% set reference = version.sourceReference ?? version.distReference %}
+{% set support = version.support|filter((url, type) => type != 'source') %}
+{% set support_labels = {docs: 'Documentation', irc: 'IRC', rss: 'RSS'} %}
+{% set dependencies = [
+    {title: 'Requires', links: version.requires|map(l => l.prettyConstraint)},
+    {title: 'Requires (dev)', links: version.devRequires|map(l => l.prettyConstraint)},
+    {title: 'Suggests', links: version.suggests, reasons: true},
+    {title: 'Provides', links: version.provides|map(l => l.prettyConstraint)},
+    {title: 'Conflicts', links: version.conflicts|map(l => l.prettyConstraint)},
+    {title: 'Replaces', links: version.replaces|map(l => l.prettyConstraint)},
+]|filter(kind => kind.links is not empty) %}
+
+{% block title %}{{ name }}{% endblock %}
+
+{% block page_header %}
+    <div class="page-header">
+        <div class="page-heading">
+            <p class="package-breadcrumb"><a href="{{ path('index') }}#{{ name }}">Packages</a></p>
+            <h1 class="package-title font-monospace">{{ package_name(name) }}</h1>
+            {% if version.description %}
+                <p class="page-lead">{{ version.description }}</p>
+            {% endif %}
+            <div class="package-meta">
+                {% if version.type %}<span class="badge badge-subtle theme-secondary">{{ version.type }}</span>{% endif %}
+                {% if version.license %}<span class="badge badge-subtle theme-secondary">{{ version.license|join(', ') }}</span>{% endif %}
+            </div>
+        </div>
+    </div>
+
+    {% if version.abandoned %}
+        <p class="package-abandoned">
+            Abandoned.
+            {% if version.replacementPackage %}
+                Use {{ package_link(version.replacementPackage, in_repository) }} instead.
+            {% else %}
+                No replacement was suggested.
+            {% endif %}
+        </p>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    <section class="snippet package-install" aria-labelledby="install-title">
+        <div class="snippet-header">
+            <div>
+                <h2 class="section-title" id="install-title">Install</h2>
+                <p class="section-text">Run this in a project whose <span class="font-monospace">composer.json</span> uses this repository.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline theme-secondary" data-copy="#package-require" hidden>
+                {{ icon('clipboard') }} <span data-copy-label aria-live="polite">Copy</span>
+            </button>
+        </div>
+        <pre class="snippet-code"><code id="package-require">composer require {{ name }}</code></pre>
+    </section>
+
+    <div class="package-layout">
+        <section class="package-main" aria-labelledby="version-title">
+            <h2 class="section-title font-monospace" id="version-title">{{ version.prettyVersion }}</h2>
+            <p class="section-text">
+                {{- version is same as(latest_stable) ? 'Latest stable release' : (version.stability == 'dev' ? 'Development branch' : (version.stability == 'stable' ? 'Stable release' : 'Pre-release')) -}}
+                {%- if alias %}, alias <span class="font-monospace">{{ alias }}</span>{% endif -%}
+                {%- if version.releaseDate %}, {{ version.stability == 'dev' ? 'last commit' : 'released' }} <time datetime="{{ version.releaseDate|date('c') }}">{{ version.releaseDate|date('Y-m-d') }}</time>{% endif -%}
+                {%- if reference %}, reference <span class="font-monospace" title="{{ reference }}">{{ reference matches '/^[0-9a-f]{40}$/' ? reference|slice(0, 7) : reference }}</span>{% endif -%}
+            </p>
+
+            <div class="package-link-groups">
+                {% for kind in dependencies %}
+                    <section class="package-links" aria-labelledby="links-{{ loop.index }}">
+                        <h3 class="package-links-title" id="links-{{ loop.index }}">{{ kind.title }}</h3>
+                        <ul>
+                            {% for target, value in kind.links %}
+                                <li>
+                                    {{ package_link(target, in_repository) }}
+                                    <span class="{{ (kind.reasons ?? false) ? 'package-link-reason' : 'package-link-constraint font-monospace' }}">{{ value }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% else %}
+                    <p class="section-text">This version has no dependencies.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <aside class="package-side" aria-label="Package information">
+            {% if version.homepage or source_url or support or version.distUrl or version.authors or version.keywords %}
+                <dl class="package-facts">
+                    {% if version.homepage %}
+                        <div><dt>Homepage</dt><dd>{{ link(version.homepage) }}</dd></div>
+                    {% endif %}
+                    {% if source_url %}
+                        <div><dt>Source</dt><dd>{{ link(source_url) }}</dd></div>
+                    {% endif %}
+                    {% if support %}
+                        <div>
+                            <dt>Support</dt>
+                            <dd>
+                                {%- for type, url in support -%}
+                                    {{ link(type == 'email' ? 'mailto:' ~ url : url, support_labels[type] ?? type|capitalize) }}{% if not loop.last %}, {% endif %}
+                                {%- endfor -%}
+                            </dd>
+                        </div>
+                    {% endif %}
+                    {% if version.distUrl %}
+                        <div><dt>Download</dt><dd>{{ link(version.distUrl, version.prettyVersion ~ ' (' ~ version.distType ~ ')') }}</dd></div>
+                    {% endif %}
+                    {% if version.authors %}
+                        <div>
+                            <dt>Authors</dt>
+                            <dd>
+                                {%- for author in version.authors -%}
+                                    {%- if author.homepage ?? false -%}
+                                        {{ link(author.homepage, author.name ?? author.homepage) }}
+                                    {%- else -%}
+                                        {{ author.name ?? '' }}
+                                    {%- endif -%}
+                                    {%- if not loop.last %}, {% endif -%}
+                                {%- endfor -%}
+                            </dd>
+                        </div>
+                    {% endif %}
+                    {% if version.keywords %}
+                        <div><dt>Keywords</dt><dd>{{ version.keywords|sort|join(', ') }}</dd></div>
+                    {% endif %}
+                </dl>
+            {% endif %}
+
+            <section aria-labelledby="versions-title">
+                <h2 class="section-title" id="versions-title">
+                    Versions <span class="badge badge-subtle theme-secondary">{{ versions|length }}</span>
+                </h2>
+                <ul class="package-version-list" data-version-list>
+                    {% for item in versions %}
+                        <li>
+                            <a href="{{ path('package', {vendor: vendor, package: package, version: item.prettyVersion}) }}"{% if item is same as(version) %} aria-current="true"{% endif %}>
+                                <span class="font-monospace">{{ item.prettyVersion }}</span>
+                                {% if item.releaseDate %}<time datetime="{{ item.releaseDate|date('c') }}">{{ item.releaseDate|date('Y-m-d') }}</time>{% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </aside>
+    </div>
+{% endblock %}
+
+{#- Links only to web and mail addresses: package metadata could hold javascript: URLs. -#}
+{%- macro link(url, label = null) -%}
+    {%- if url matches '#^(https?://|mailto:)#i' -%}
+        <a href="{{ url }}">{{ label ?? url }}</a>
+    {%- else -%}
+        {{ label ?? url }}
+    {%- endif -%}
+{%- endmacro -%}
+
+{#- Packages of this repository link to their detail page, all others are plain text. -#}
+{%- macro package_link(name, in_repository) -%}
+    {%- if name|lower in in_repository -%}
+        {%- set parts = name|lower|split('/', 2) -%}
+        <a class="font-monospace" href="{{ path('package', {vendor: parts[0], package: parts[1]}) }}">{{ name }}</a>
+    {%- else -%}
+        <span class="font-monospace">{{ name }}</span>
+    {%- endif -%}
+{%- endmacro -%}

@@ -1,0 +1,16 @@
+{#
+ # Package macros shared by the package page (rendered by Satis's Twig during the build) and the
+ # package detail page (rendered by Symfony), so no Symfony functions here.
+ #
+ # Usage: {% from '_package.html.twig' import package_name %} … {{ package_name(name) }}
+ #}
+
+{#- Composer names read as vendor/package: the vendor part is quieter. -#}
+{%- macro package_name(name) -%}
+    {%- if '/' in name -%}
+        {%- set parts = name|split('/', 2) -%}
+        <span class="package-vendor">{{ parts[0] }}/</span>{{ parts[1] }}
+    {%- else -%}
+        {{ name }}
+    {%- endif -%}
+{%- endmacro -%}

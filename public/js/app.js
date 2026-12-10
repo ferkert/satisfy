@@ -5,6 +5,7 @@
  * - Add and remove entries of Symfony collection fields (see templates/form/theme.html.twig)
  * - Copy the composer.json snippet and package require lines
  * - Filter the package list (templates/package_page.html.twig)
+ * - Scroll the version list of a package detail page to the selected version
  * - Stream the Satis build log
  */
 (() => {
@@ -81,6 +82,14 @@
                 : `${packages.length} ${plural(packages.length)}`;
             empty.hidden = visible > 0;
         });
+    }
+
+    // On wide screens the version list scrolls on its own; show the selected version in its middle.
+    const versionList = document.querySelector('[data-version-list]');
+    const selectedVersion = versionList?.querySelector('[aria-current]');
+    if (selectedVersion) {
+        const offset = selectedVersion.getBoundingClientRect().top - versionList.getBoundingClientRect().top;
+        versionList.scrollTop += offset - (versionList.clientHeight - selectedVersion.offsetHeight) / 2;
     }
 
     function addCollectionEntry(collection) {

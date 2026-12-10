@@ -7,13 +7,15 @@
  # page can use the icon macros. Variables come from Composer\Satis\Builder\WebBuilder:
  # name, url, description, packages, dependencies, blockIndexing.
  #
- # Asset paths are relative because Satisfy serves this file at its root URL.
+ # Asset paths are relative because Satisfy serves this file at its root URL. For the same reason,
+ # package names link to packages/{name}, the detail page that Symfony renders (PackageController).
  # Satisfy removes everything between <!-- admin --> and <!-- /admin --> for users without the
  # admin role (IndexController), since this static page cannot check roles itself.
  #}
 {%- from '_icons.html.twig' import icon -%}
 {%- from '_snippet.html.twig' import composer_snippet, composer_auth -%}
-{%- from _self import version_button, package_name -%}
+{%- from '_package.html.twig' import package_name -%}
+{%- from _self import version_button -%}
 {%- set title = name|default('Composer repository') -%}
 <!DOCTYPE html>
 <html lang="en">
@@ -99,11 +101,10 @@
                     {% for name, package in packages %}
                         {%- set p = package.highest -%}
                         {%- set search = [p.name, p.description, (p.keywords ?? [])|join(' '), p.type, (p.authors ?? [])|map(a => (a.name ?? ''))|join(' ')]|join(' ')|lower -%}
-                        {%- set required_by = dependencies[name] ?? [] -%}
                         {%- set latest_stable = (package.versions|filter(v => v.stability == 'stable')|first).prettyVersion ?? null -%}
                         <li class="package" id="{{ p.name }}" data-package="{{ search }}">
                             <div class="package-head">
-                                <h2 class="package-name font-monospace"><a href="#{{ p.name }}">{{ package_name(p.name) }}</a></h2>
+                                <h2 class="package-name font-monospace"><a href="packages/{{ p.name }}">{{ package_name(p.name) }}</a></h2>
                                 <div class="package-meta">
                                     {% if p.type %}<span class="badge badge-subtle theme-secondary">{{ p.type }}</span>{% endif %}
                                     {% if p.license %}<span class="badge badge-subtle theme-secondary">{{ p.license|join(', ') }}</span>{% endif %}
@@ -142,55 +143,6 @@
                                     </div>
                                 </details>
                             {% endif %}
-
-                            {% if p.homepage or p.authors or p.support or p.keywords or required_by or p.distUrl %}
-                                <details class="package-details">
-                                    <summary>Details</summary>
-                                    <dl>
-                                        {% if p.homepage %}
-                                            <dt>Homepage</dt>
-                                            <dd><a href="{{ p.homepage }}">{{ p.homepage }}</a></dd>
-                                        {% endif %}
-                                        {% if p.authors %}
-                                            <dt>Authors</dt>
-                                            <dd>
-                                                {%- for author in p.authors -%}
-                                                    {%- if author.homepage ?? false -%}
-                                                        <a href="{{ author.homepage }}">{{ author.name ?? '' }}</a>
-                                                    {%- else -%}
-                                                        {{ author.name ?? '' }}
-                                                    {%- endif -%}
-                                                    {%- if not loop.last %}, {% endif -%}
-                                                {%- endfor -%}
-                                            </dd>
-                                        {% endif %}
-                                        {% if p.keywords %}
-                                            <dt>Keywords</dt>
-                                            <dd>{{ p.keywords|sort|join(', ') }}</dd>
-                                        {% endif %}
-                                        {% if p.support %}
-                                            <dt>Support</dt>
-                                            <dd>
-                                                {%- for support_type, support_url in p.support -%}
-                                                    <a href="{{ support_url }}">{{ support_type|capitalize }}</a>{% if not loop.last %}, {% endif %}
-                                                {%- endfor -%}
-                                            </dd>
-                                        {% endif %}
-                                        {% if required_by %}
-                                            <dt>Required by</dt>
-                                            <dd class="font-monospace">
-                                                {%- for dependency in required_by -%}
-                                                    <a href="#{{ dependency }}">{{ dependency }}</a>{% if not loop.last %}, {% endif %}
-                                                {%- endfor -%}
-                                            </dd>
-                                        {% endif %}
-                                        {% if p.distUrl %}
-                                            <dt>Download</dt>
-                                            <dd><a href="{{ p.distUrl }}">{{ p.prettyVersion }} ({{ p.distType }})</a></dd>
-                                        {% endif %}
-                                    </dl>
-                                </details>
-                            {% endif %}
                         </li>
                     {% endfor %}
                 </ul>
@@ -216,14 +168,4 @@
     {%- set kind = version.prettyVersion == latest_stable ? 'latest' : (version.stability == 'dev' ? 'dev' : (version.stability == 'stable' ? 'stable' : 'pre')) -%}
     {%- set kind_label = {latest: 'Latest stable release', stable: 'Stable release', pre: 'Pre-release', dev: 'Development branch'}[kind] -%}
     <button type="button" class="package-version is-{{ kind }}" data-copy-text="&quot;{{ package.name }}&quot;: &quot;{{ version.prettyVersion }}&quot;" title="{{ kind_label }}{{ version.releaseDate ? ', released ' ~ version.releaseDate|date('Y-m-d') }}{{ alias ? ', alias ' ~ alias }}. Select to copy the require line.">{{ version.prettyVersion }}</button>
-{%- endmacro -%}
-
-{#- Composer names read as vendor/package: the vendor part is quieter. -#}
-{%- macro package_name(name) -%}
-    {%- if '/' in name -%}
-        {%- set parts = name|split('/', 2) -%}
-        <span class="package-vendor">{{ parts[0] }}/</span>{{ parts[1] }}
-    {%- else -%}
-        {{ name }}
-    {%- endif -%}
 {%- endmacro -%}

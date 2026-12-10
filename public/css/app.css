@@ -736,55 +736,181 @@ body {
         border-color: var(--bs-primary-bg);
     }
 
-    .package-more,
-    .package-details {
+    .package-more {
         margin-top: .75rem;
         font-size: .875rem;
     }
 
-    .package-more > summary,
-    .package-details > summary {
+    .package-more > summary {
         width: fit-content;
         color: var(--bs-fg-2);
         cursor: pointer;
     }
 
-    .package-more > summary:hover,
-    .package-details > summary:hover {
+    .package-more > summary:hover {
         color: var(--bs-primary-fg);
-    }
-
-    .package-details dl {
-        display: grid;
-        grid-template-columns: max-content 1fr;
-        gap: .25rem 1rem;
-        padding: .75rem 1rem;
-        margin: .5rem 0 0;
-        background: light-dark(var(--bs-gray-025), oklch(18% .035 281));
-        border-radius: .625rem;
-    }
-
-    .package-details dt {
-        font-weight: 600;
-        color: var(--bs-fg-2);
-    }
-
-    .package-details dd {
-        margin: 0;
-        overflow-wrap: anywhere;
     }
 
     @media (width < 36rem) {
         .package {
             padding-inline: 1.125rem;
         }
+    }
 
-        .package-details dl {
-            grid-template-columns: 1fr;
+    /* Package detail page (templates/views/package.html.twig) */
+    .package-breadcrumb {
+        margin: 0 0 .5rem;
+        font-size: .875rem;
+    }
+
+    .package-title {
+        overflow-wrap: anywhere;
+    }
+
+    .page-heading > .package-meta {
+        margin-top: .875rem;
+    }
+
+    .page-header + .package-abandoned {
+        margin: -1rem 0 2rem;
+    }
+
+    /* A long package name wraps instead of scrolling; the copy button reads the text as it is. */
+    .package-install .snippet-code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Two columns from 48rem: the selected version on the left, links and versions on the right. */
+    .package-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.5rem;
+    }
+
+    @media (width >= 48rem) {
+        .package-layout {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 18rem);
+            align-items: start;
+            gap: 3rem;
         }
+    }
 
-        .package-details dd {
-            margin-bottom: .5rem;
+    .package-link-groups {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+        gap: .75rem;
+        margin-top: 1.25rem;
+    }
+
+    .package-links {
+        padding: 1rem 1.125rem;
+        background: var(--app-surface);
+        border: var(--bs-border-width) solid var(--app-line);
+        border-radius: var(--app-radius);
+    }
+
+    .package-links-title {
+        margin: 0 0 .5rem;
+        font-size: .8125rem;
+        font-weight: 700;
+        color: var(--bs-fg-2);
+    }
+
+    .package-links ul {
+        display: grid;
+        gap: .375rem;
+        padding: 0;
+        margin: 0;
+        font-size: .875rem;
+        list-style: none;
+    }
+
+    .package-links li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 .75rem;
+        overflow-wrap: anywhere;
+    }
+
+    .package-link-constraint,
+    .package-link-reason {
+        color: var(--bs-fg-3);
+    }
+
+    .package-link-reason {
+        flex-basis: 100%;
+    }
+
+    .package-side {
+        display: grid;
+        gap: 2rem;
+    }
+
+    .package-facts {
+        display: grid;
+        gap: .75rem;
+        margin: 0;
+        font-size: .875rem;
+    }
+
+    .package-facts dt {
+        font-weight: 600;
+        color: var(--bs-fg-2);
+    }
+
+    .package-facts dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .package-version-list {
+        display: grid;
+        padding: 0;
+        margin: .5rem 0 0;
+        font-size: .875rem;
+        list-style: none;
+    }
+
+    .package-version-list a {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 1rem;
+        padding: .3125rem .625rem;
+        color: var(--bs-fg-1);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+        border-radius: .375rem;
+    }
+
+    .package-version-list a:hover {
+        background: var(--bs-primary-bg-subtle);
+    }
+
+    .package-version-list a:focus-visible {
+        outline: var(--bs-focus-ring);
+        outline-offset: -2px;
+    }
+
+    /* The selected version, marked like the active page in the navigation. */
+    .package-version-list a[aria-current] {
+        font-weight: 700;
+        background: var(--bs-primary-bg-subtle);
+        box-shadow: inset 3px 0 0 var(--app-marigold);
+    }
+
+    .package-version-list time {
+        color: var(--bs-fg-3);
+    }
+
+    /* Next to the selected version, a long version list scrolls on its own (see app.js). */
+    @media (width >= 48rem) {
+        .package-version-list {
+            max-height: 30rem;
+            overflow-y: auto;
+            overscroll-behavior: contain;
         }
     }
 

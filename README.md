@@ -117,7 +117,9 @@ Bootstrap 6 relies on recent CSS features (cascade layers, `light-dark()`, relat
 
 ### Package page
 
-Satis writes the package page (`var/repository/index.html`) during the build, and Satisfy serves it at the root URL. Satisfy ships its own template for it, `templates/package_page.html.twig`, in the style of the admin interface: a package filter, versions that copy their require line, and package details.
+Satis writes the package page (`var/repository/index.html`) during the build, and Satisfy serves it at the root URL. Satisfy ships its own template for it, `templates/package_page.html.twig`, in the style of the admin interface: a package filter, versions that copy their require line, and package names that link to the package detail pages.
+
+A detail page, `/packages/{vendor}/{package}`, shows a package the way packagist.org does: the `composer require` command with a copy button, all versions (branches first, then tags from the highest down), and for the selected version its dependencies, links, authors and keywords. Without `?version=…` it shows the highest stable release, or the highest pre-release or the first branch if there is none. Dependencies that this repository has link to their own detail page. Satisfy renders the detail pages on every request from the metadata of the last build (`var/repository/p2/`), so they need no build of their own and show new versions at once. Like the package page, they need an account.
 
 New configurations use this template automatically. For an existing `satis.json`, set *Configuration → Twig template* to `templates/package_page.html.twig` (`"twig-template"` in `satis.json`) and run a build. Leave the field empty to get the default Satis page.
 
