@@ -2,6 +2,7 @@
 
 namespace Playbloom\Tests\Webhook;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Playbloom\Model\Repository;
 use Playbloom\Model\RepositoryInterface;
@@ -33,6 +34,37 @@ class AbstractWebhookTest extends TestCase
 
         $this->assertEquals(500, $response->getStatusCode());
         $this->assertEquals('1', $response->getContent());
+    }
+
+    #[DataProvider('tokenProvider')]
+    public function testIsValidToken(?string $secret, ?string $token, bool $expected): void
+    {
+        $webhook = $this->createWebhook(0);
+        $webhook->setSecret($secret);
+
+        $this->assertSame($expected, new \ReflectionMethod($webhook, 'isValidToken')->invoke($webhook, $token));
+    }
+
+    public static function tokenProvider(): \Generator
+    {
+        yield 'no secret, no token' => [null, null, true];
+
+        yield 'no secret, a token' => [null, 'token', false];
+
+        yield 'empty secret, no token' => ['', null, false];
+
+        yield 'empty secret, empty token' => ['', '', true];
+
+        yield 'matching token' => ['secret', 'secret', true];
+
+        yield 'wrong token' => ['secret', 'wrong', false];
+
+        yield 'token in another case' => ['secret', 'SECRET', false];
+
+        yield 'no token' => ['secret', null, false];
+
+        // a loose comparison takes numeric strings for equal numbers
+        yield 'numeric token' => ['1e3', '1000', false];
     }
 
     public function createWebhook(int $status): AbstractWebhook

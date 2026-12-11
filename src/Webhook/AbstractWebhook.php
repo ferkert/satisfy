@@ -27,6 +27,19 @@ abstract class AbstractWebhook
     }
 
     /**
+     * Compares the token of a request with the secret in constant time. Without a secret, only
+     * a request without a token is valid.
+     */
+    protected function isValidToken(?string $token): bool
+    {
+        if (null === $this->secret || null === $token) {
+            return $this->secret === $token;
+        }
+
+        return hash_equals($this->secret, $token);
+    }
+
+    /**
      * @throws BadRequestHttpException
      * @throws ServiceUnavailableHttpException
      */

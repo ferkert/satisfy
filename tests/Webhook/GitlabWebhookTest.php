@@ -67,6 +67,34 @@ class GitlabWebhookTest extends TestCase
         $this->assertEquals(0, $response->getContent());
     }
 
+    public function testValidToken(): void
+    {
+        $manager = $this->getManagerMock();
+        $manager
+            ->findByUrl(Argument::type('string'))
+            ->willReturn(new Repository('git@gitlab.com:doctrine/orm.git'));
+
+        $dispatcher = $this->getDispatcherMock();
+        $dispatcher
+            ->dispatch(Argument::type(BuildEvent::class))
+            ->will(static function (array $args): BuildEvent {
+                $args[0]->setStatus(0);
+
+                return $args[0];
+            })
+            ->shouldBeCalledTimes(1);
+
+        $request = self::createRequest(
+            file_get_contents(__DIR__ . '/../fixtures/gitlab-push.json'),
+            'push',
+            'gitlab-secret'
+        );
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), 'gitlab-secret');
+        $response = $handler->getResponse($request);
+
+        $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
+    }
+
     public function testValidRequestWithRepoAutoAdd(): void
     {
         $manager = $this->getManagerMock();
@@ -310,7 +338,7 @@ class GitlabWebhookTest extends TestCase
         $request = Request::create('', 'GET', [], [], [], [], $content);
         $request->headers->set('X-Gitlab-Event', $event);
         if (null !== $token) {
-            $request->headers->set('X-Gitlab-Token', $event);
+            $request->headers->set('X-Gitlab-Token', $token);
         }
 
         return $request;

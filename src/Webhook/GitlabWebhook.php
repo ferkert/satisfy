@@ -94,7 +94,7 @@ class GitlabWebhook extends AbstractWebhook
 
     protected function validate(Request $request): void
     {
-        if ($request->headers->get(self::HTTP_TOKEN) !== $this->secret) {
+        if (!$this->isValidToken($request->headers->get(self::HTTP_TOKEN))) {
             throw new \InvalidArgumentException('Invalid Token');
         }
     }
