@@ -1,35 +1,24 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Model;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
 
-class Repository implements RepositoryInterface
+class Repository implements RepositoryInterface, \Stringable
 {
-    /** @var string */
-    private $type;
-
-    /** @var string */
-    private $url;
-
-    /**
-     * @var string
-     */
     #[SerializedName('installation-source')]
-    private $installationSource = 'dist';
+    private string $installationSource = 'dist';
 
-    public function __construct(string $url = '', string $type = 'git')
+    public function __construct(private string $url = '', private string $type = 'git')
     {
-        $this->url = $url;
-        $this->type = $type;
     }
 
     /**
      * Get the string representation
-     *
-     * @return string
      */
-    public function __toString()
+    public function __toString(): string
     {
         return $this->url;
     }

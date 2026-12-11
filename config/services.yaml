@@ -138,7 +138,7 @@ services:
     Playbloom\Validator\EnvValidator:
         public: true
         arguments:
-            $root: "%kernel.project_dir%"
+            $basePath: "%kernel.project_dir%"
             $satisFilename: "%satis_filename%"
             $composerHome: "%composer.home%"
 

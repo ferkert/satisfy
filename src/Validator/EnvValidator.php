@@ -7,17 +7,11 @@ use Symfony\Component\Filesystem\Filesystem;
 
 class EnvValidator
 {
-    private string $basePath;
-
-    private string $satisFilename;
-
-    private string $composerHome;
-
-    public function __construct(string $root, string $satisFilename, string $composerHome)
-    {
-        $this->basePath = $root;
-        $this->satisFilename = $satisFilename;
-        $this->composerHome = $composerHome;
+    public function __construct(
+        private readonly string $basePath,
+        private readonly string $satisFilename,
+        private readonly string $composerHome,
+    ) {
     }
 
     public function validate(): void
@@ -25,7 +19,10 @@ class EnvValidator
         $filesystem = new Filesystem();
         // builds from before var/repository: the web server serves them without a login
         if (file_exists($this->basePath . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'packages.json')) {
-            throw new \RuntimeException('Old build files in public/ (packages.json, index.html, p2/, include/, archives) are publicly reachable without login and must be deleted');
+            throw new \RuntimeException(
+                'Old build files in public/ (packages.json, index.html, p2/, include/, archives) '
+                . 'are publicly reachable without login and must be deleted',
+            );
         }
         if (!is_file($this->satisFilename)) {
             throw new \RuntimeException('Missing satis configuration file');

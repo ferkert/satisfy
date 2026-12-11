@@ -1,19 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Model;
 
 class PackageConstraint
 {
-    /** @var string */
-    private $package;
-
-    /** @var string */
-    private $constraint;
-
-    public function __construct(string $package, string $constraint)
+    public function __construct(private string $package, private string $constraint)
     {
-        $this->package = $package;
-        $this->constraint = $constraint;
     }
 
     public function getPackage(): string
@@ -24,7 +18,7 @@ class PackageConstraint
     /**
      * @return $this
      */
-    public function setPackage(string $package)
+    public function setPackage(string $package): static
     {
         $this->package = $package;
 
@@ -39,7 +33,7 @@ class PackageConstraint
     /**
      * @return $this
      */
-    public function setConstraint(string $constraint)
+    public function setConstraint(string $constraint): static
     {
         $this->constraint = $constraint;
 

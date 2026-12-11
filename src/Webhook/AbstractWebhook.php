@@ -13,16 +13,10 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 abstract class AbstractWebhook
 {
-    protected EventDispatcherInterface $dispatcher;
-
-    protected Manager $manager;
-
     protected ?string $secret = null;
 
-    public function __construct(Manager $manager, EventDispatcherInterface $dispatcher)
+    public function __construct(protected Manager $manager, protected EventDispatcherInterface $dispatcher)
     {
-        $this->manager = $manager;
-        $this->dispatcher = $dispatcher;
     }
 
     public function setSecret(?string $secret): self

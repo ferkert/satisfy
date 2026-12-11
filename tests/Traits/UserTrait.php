@@ -13,10 +13,14 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  */
 trait UserTrait
 {
-    protected static function createUser(string $username, bool $admin = false, string $password = 'secret-password'): User
-    {
+    protected static function createUser(
+        string $username,
+        bool $admin = false,
+        string $password = 'secret-password',
+    ): User {
         $container = self::getContainer();
-        $hash = $container->get(UserPasswordHasherInterface::class)->hashPassword(new User($username, '', $admin), $password);
+        $hash = $container->get(UserPasswordHasherInterface::class)
+            ->hashPassword(new User($username, '', $admin), $password);
         $user = new User($username, $hash, $admin);
         $container->get(UserStore::class)->save($user);
 

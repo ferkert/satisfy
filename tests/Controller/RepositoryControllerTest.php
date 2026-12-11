@@ -26,7 +26,7 @@ class RepositoryControllerTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testRepositoryIndex()
+    public function testRepositoryIndex(): void
     {
         $client = self::createClient();
         self::loginAdmin($client);
@@ -43,7 +43,7 @@ class RepositoryControllerTest extends WebTestCase
         }
     }
 
-    public function testRepositoryCRUD()
+    public function testRepositoryCRUD(): void
     {
         $client = self::createClient();
         $client->disableReboot();
@@ -90,7 +90,11 @@ class RepositoryControllerTest extends WebTestCase
         $this->assertEquals('dist', $config->repositories[0]->{'installation-source'});
 
         // update repository
-        $params = ['type' => 'github', 'url' => $url2 = 'git@github.com:account/repository.git', 'installationSource' => 'source'];
+        $params = [
+            'type' => 'github',
+            'url' => $url2 = 'git@github.com:account/repository.git',
+            'installationSource' => 'source',
+        ];
         $crawler = $client->request('GET', '/admin/edit/' . md5($url));
         $form = $crawler->filterXPath('//form');
         $client->submit($form->form(), ['repository' => $params]);

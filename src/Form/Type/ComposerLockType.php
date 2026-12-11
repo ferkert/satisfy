@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Form\Type;
 
 use Playbloom\Validator\Constraints\ComposerLock;
@@ -15,6 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 class ComposerLockType extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder

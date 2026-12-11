@@ -20,17 +20,12 @@ class JsonPersister implements PersisterInterface
 {
     use SerializerAwareTrait;
 
-    /** @var PersisterInterface */
-    private $persister;
-
-    /** @var string */
-    private $satisClass;
-
-    public function __construct(PersisterInterface $persister, SerializerInterface $serializer, string $satisClass)
-    {
+    public function __construct(
+        private PersisterInterface $persister,
+        SerializerInterface $serializer,
+        private string $satisClass,
+    ) {
         $this->setSerializer($serializer);
-        $this->persister = $persister;
-        $this->satisClass = $satisClass;
     }
 
     public function load(): Configuration
@@ -48,11 +43,11 @@ class JsonPersister implements PersisterInterface
         $jsonString = $this->serializer->serialize($object, 'json', [
             AbstractObjectNormalizer::SKIP_NULL_VALUES => true,
             AbstractObjectNormalizer::CALLBACKS => [
-                'repositories' => [$this, 'normalizeRepositories'],
-                'require' => [$this, 'normalizeRequire'],
-                'blacklist' => [$this, 'normalizeRequire'],
-                'abandoned' => [$this, 'normalizeAbandoned'],
-                'minimumStabilityPerPackage' => [$this, 'normalizePackageStability'],
+                'repositories' => $this->normalizeRepositories(...),
+                'require' => $this->normalizeRequire(...),
+                'blacklist' => $this->normalizeRequire(...),
+                'abandoned' => $this->normalizeAbandoned(...),
+                'minimumStabilityPerPackage' => $this->normalizePackageStability(...),
             ],
             JsonEncode::OPTIONS => JSON_PRETTY_PRINT,
         ]);
@@ -73,7 +68,7 @@ class JsonPersister implements PersisterInterface
      *
      * @return string[]|null
      */
-    public function normalizeRequire($constraints)
+    public function normalizeRequire($constraints): ?array
     {
         if (empty($constraints)) {
             return null;
@@ -91,7 +86,7 @@ class JsonPersister implements PersisterInterface
      *
      * @return array<string, bool|string>|null
      */
-    public function normalizeAbandoned($abandoned)
+    public function normalizeAbandoned($abandoned): ?array
     {
         if (empty($abandoned)) {
             return null;
@@ -115,7 +110,7 @@ class JsonPersister implements PersisterInterface
      */
     public function normalizePackageStability(array $list): ?array
     {
-        if (empty($list)) {
+        if ([] === $list) {
             return null;
         }
 

@@ -11,7 +11,7 @@ class ProcessResponse extends StreamedResponse
         ini_set('implicit_flush', '1');
         ob_implicit_flush(true);
 
-        $callback = function () use ($output) {
+        $callback = function () use ($output): void {
             foreach ($output as $line) {
                 self::outputLine($line);
             }

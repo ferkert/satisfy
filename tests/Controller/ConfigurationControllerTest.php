@@ -17,7 +17,7 @@ class ConfigurationControllerTest extends WebTestCase
         vfsStream::setup();
     }
 
-    public function testSubmitDefaultValues()
+    public function testSubmitDefaultValues(): void
     {
         $client = self::createClient();
         self::loginAdmin($client);

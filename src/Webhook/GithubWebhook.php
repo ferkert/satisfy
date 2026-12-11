@@ -6,6 +6,8 @@ use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequestFactory;
 use Laminas\Diactoros\StreamFactory;
 use Laminas\Diactoros\UploadedFileFactory;
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\CouplingBetweenObjects;
 use Playbloom\Model\Repository;
 use Playbloom\Model\RepositoryInterface;
 use Psr\Http\Message\RequestInterface;
@@ -20,6 +22,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
+/**
+ * Couples to the PSR-7 bridge and its factories to validate the signature of GitHub.
+ */
+#[SuppressWarnings(CouplingBetweenObjects::class)]
 class GithubWebhook extends AbstractWebhook
 {
     /**
@@ -73,11 +79,11 @@ class GithubWebhook extends AbstractWebhook
             $repository = $this->getRepository($request);
         } catch (\InvalidArgumentException $exception) {
             throw new BadRequestHttpException($exception->getMessage(), $exception);
-        } catch (\Throwable $exception) {
+        } catch (\Throwable) {
             throw new ServiceUnavailableHttpException();
         }
 
-        $callback = function () use ($repository) {
+        $callback = function () use ($repository): void {
             echo 'OK';
             $this->handle($repository);
         };
@@ -94,7 +100,7 @@ class GithubWebhook extends AbstractWebhook
             try {
                 $validator->validate($psrRequest, $this->secret);
             } catch (InvalidGitHubRequestSignatureException $exception) {
-                throw new \InvalidArgumentException($exception->getMessage());
+                throw new \InvalidArgumentException($exception->getMessage(), $exception->getCode(), $exception);
             }
         }
     }
@@ -102,9 +108,8 @@ class GithubWebhook extends AbstractWebhook
     protected function getUrlPattern(string $url): string
     {
         $pattern = '#^' . $url . '$#';
-        $pattern = str_replace(['.', ':'], ['\.', '\:'], $pattern);
 
-        return $pattern;
+        return str_replace(['.', ':'], ['\.', '\:'], $pattern);
     }
 
     protected function getRepository(Request $request): RepositoryInterface
@@ -131,14 +136,15 @@ class GithubWebhook extends AbstractWebhook
         }
 
         $repository = $this->findRepository($urls);
-        if (!$repository) {
-            if ($this->autoAdd && !empty($originalUrls)) {
-                $repository = new Repository($originalUrls[0], $this->autoAddType);
-                $this->manager->add($repository);
-            } else {
-                throw new \InvalidArgumentException('Cannot find specified repository');
-            }
+        if ($repository instanceof RepositoryInterface) {
+            return $repository;
         }
+        if (!$this->autoAdd || [] === $originalUrls) {
+            throw new \InvalidArgumentException('Cannot find specified repository');
+        }
+
+        $repository = new Repository($originalUrls[0], $this->autoAddType);
+        $this->manager->add($repository);
 
         return $repository;
     }

@@ -26,7 +26,7 @@ class BitbucketWebhook extends AbstractWebhook
             sprintf('#^ssh://hg@bitbucket\.org/%s$#', $fullName),
         ];
         $repository = $this->findRepository($urls);
-        if (!$repository) {
+        if (!$repository instanceof RepositoryInterface) {
             throw new \InvalidArgumentException('Cannot find specified repository');
         }
 

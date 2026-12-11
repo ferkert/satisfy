@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -20,6 +22,6 @@ class SecurityController extends AbstractController
         // get the login error if there is one
         $error = $authenticationUtils->getLastAuthenticationError();
 
-        return $this->render('views/login.html.twig', compact('username', 'error'));
+        return $this->render('views/login.html.twig', ['username' => $username, 'error' => $error]);
     }
 }

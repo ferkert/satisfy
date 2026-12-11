@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Command;
 
 use Playbloom\Security\User;
@@ -64,7 +66,9 @@ class UserAddCommand extends Command
             $this->createPasswordQuestion('Password')
                 ->setValidator(static function (?string $value): string {
                     if (mb_strlen((string) $value) < User::MIN_PASSWORD_LENGTH) {
-                        throw new \InvalidArgumentException(sprintf('The password must have at least %d characters.', User::MIN_PASSWORD_LENGTH));
+                        throw new \InvalidArgumentException(
+                            sprintf('The password must have at least %d characters.', User::MIN_PASSWORD_LENGTH),
+                        );
                     }
 
                     return (string) $value;
@@ -79,7 +83,7 @@ class UserAddCommand extends Command
             return Command::FAILURE;
         }
 
-        $exists = null !== $this->store->find($username);
+        $exists = $this->store->find($username) instanceof User;
         $hash = $this->passwordHasher->hashPassword(new User($username, '', $admin), $password);
         $this->store->save(new User($username, $hash, $admin));
 
@@ -95,7 +99,7 @@ class UserAddCommand extends Command
 
     private function createPasswordQuestion(string $label): Question
     {
-        return (new Question($label))
+        return new Question($label)
             ->setHidden(true)
             // never echo the password if the terminal cannot hide it
             ->setHiddenFallback(false);

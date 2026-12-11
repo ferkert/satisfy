@@ -29,6 +29,8 @@ return (new PhpCsFixer\Config('satis'))
         'phpdoc_order' => true,
         'phpdoc_summary' => false,
         'simplified_null_return' => false,
+        // long exception messages have to be wrapped to fit the line length of phpcs.xml.dist
+        'single_line_throw' => false,
         'ternary_to_null_coalescing' => true,
     ])
     ->setFinder($finder)

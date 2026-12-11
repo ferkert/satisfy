@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Controller;
 
 use Playbloom\Model\Configuration;
@@ -40,7 +42,12 @@ class RepositoryFileController extends AbstractController
         // realpath() resolves "..", so this also rejects paths and symlinks that lead outside.
         // A plain response, not an exception: Composer only needs the status, and missing files
         // are no errors worth logging.
-        if (false === $root || false === $file || !is_file($file) || !str_starts_with($file, $root . DIRECTORY_SEPARATOR)) {
+        if (
+            false === $root
+            || false === $file
+            || !is_file($file)
+            || !str_starts_with($file, $root . DIRECTORY_SEPARATOR)
+        ) {
             return $this->notFound();
         }
 

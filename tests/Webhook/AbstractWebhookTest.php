@@ -15,7 +15,7 @@ class AbstractWebhookTest extends TestCase
 {
     use ProphecyTrait;
 
-    public function testGetResponseReturnsTheCommandExitCode()
+    public function testGetResponseReturnsTheCommandExitCode(): void
     {
         $webhook = $this->createWebhook(0);
 
@@ -25,7 +25,7 @@ class AbstractWebhookTest extends TestCase
         $this->assertEquals('0', $response->getContent());
     }
 
-    public function testGetResponseWithErrorsReturns500()
+    public function testGetResponseWithErrorsReturns500(): void
     {
         $webhook = $this->createWebhook(1);
 

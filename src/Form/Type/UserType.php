@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Form\Type;
 
 use Playbloom\Security\User;
@@ -28,7 +30,8 @@ class UserType extends AbstractType
         if ($isNew) {
             $builder->add('username', TextType::class, [
                 'label' => 'Username',
-                'help' => 'Letters, digits, ".", "_" and "-". Used to sign in, also with Composer; it cannot be changed later.',
+                'help' => 'Letters, digits, ".", "_" and "-". Used to sign in, also with Composer; '
+                    . 'it cannot be changed later.',
                 'attr' => ['autocomplete' => 'off', 'class' => 'font-monospace'],
                 'constraints' => [
                     new Assert\NotBlank(),
@@ -61,7 +64,10 @@ class UserType extends AbstractType
                     'label' => $isNew ? 'Password' : 'New password',
                     'help' => $isNew
                         ? sprintf('At least %d characters.', User::MIN_PASSWORD_LENGTH)
-                        : sprintf('At least %d characters. Leave empty to keep the current password.', User::MIN_PASSWORD_LENGTH),
+                        : sprintf(
+                            'At least %d characters. Leave empty to keep the current password.',
+                            User::MIN_PASSWORD_LENGTH,
+                        ),
                 ],
                 'second_options' => ['label' => 'Repeat the password'],
                 'constraints' => $passwordConstraints,

@@ -46,7 +46,11 @@ class WebhookAutoAddTest extends KernelTestCase
         $webhook = self::getContainer()->get($webhookClass);
         $webhook->setAutoAdd(true);
 
-        $request = Request::create('', 'POST', [], [], [], [], file_get_contents(__DIR__ . '/../fixtures/github-push.json'));
+        $request = Request::create(
+            '',
+            'POST',
+            content: file_get_contents(__DIR__ . '/../fixtures/github-push.json')
+        );
         $request->headers->set('X-GitHub-Event', 'push');
         $webhook->getResponse($request);
 
@@ -72,7 +76,11 @@ class WebhookAutoAddTest extends KernelTestCase
             $container->getParameter('gitlab.prefer_ssh_url_type'),
         );
 
-        $request = Request::create('', 'POST', [], [], [], [], file_get_contents(__DIR__ . '/../fixtures/gitlab-push-nonexistant.json'));
+        $request = Request::create(
+            '',
+            'POST',
+            content: file_get_contents(__DIR__ . '/../fixtures/gitlab-push-nonexistant.json')
+        );
         $request->headers->set('X-Gitlab-Token', $container->getParameter('gitlab.secret'));
         $webhook->getResponse($request);
 

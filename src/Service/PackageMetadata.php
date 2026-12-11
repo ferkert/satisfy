@@ -40,13 +40,13 @@ class PackageMetadata
      */
     public function getVersions(string $name): array
     {
-        if (!self::isValidName($name)) {
+        if (!$this->isValidName($name)) {
             return [];
         }
 
         return [
-            ...self::sortDescending($this->load($name, '~dev')),
-            ...self::sortDescending($this->load($name, '')),
+            ...$this->sortDescending($this->load($name, '~dev')),
+            ...$this->sortDescending($this->load($name, '')),
         ];
     }
 
@@ -55,7 +55,7 @@ class PackageMetadata
      */
     public function has(string $name): bool
     {
-        return self::isValidName($name)
+        return $this->isValidName($name)
             && (is_file($this->getFile($name, '')) || is_file($this->getFile($name, '~dev')));
     }
 
@@ -67,15 +67,21 @@ class PackageMetadata
      */
     public static function getDefaultVersion(array $versions): ?CompletePackage
     {
-        $releases = array_values(array_filter($versions, static fn (CompletePackage $version) => 'dev' !== $version->getStability()));
+        $releases = array_values(array_filter(
+            $versions,
+            static fn (CompletePackage $version): bool => 'dev' !== $version->getStability(),
+        ));
 
-        return array_find($releases, static fn (CompletePackage $version) => 'stable' === $version->getStability())
+        return array_find(
+            $releases,
+            static fn (CompletePackage $version): bool => 'stable' === $version->getStability(),
+        )
             ?? $releases[0]
             ?? $versions[0]
             ?? null;
     }
 
-    private static function isValidName(string $name): bool
+    private function isValidName(string $name): bool
     {
         return 1 === preg_match('#^' . self::VENDOR_PATTERN . '/' . self::PACKAGE_PATTERN . '$#D', $name);
     }
@@ -102,7 +108,7 @@ class PackageMetadata
         }
 
         $packages = [];
-        foreach ((new ArrayLoader())->loadPackages($versions) as $package) {
+        foreach (new ArrayLoader()->loadPackages($versions) as $package) {
             // a branch alias, also the one Composer gives the default branch, wraps the branch itself
             $packages[] = $package instanceof CompleteAliasPackage ? $package->getAliasOf() : $package;
         }
@@ -118,20 +124,20 @@ class PackageMetadata
      *
      * @return list<CompletePackage>
      */
-    private static function sortDescending(array $packages): array
+    private function sortDescending(array $packages): array
     {
-        usort($packages, static function (CompletePackage $a, CompletePackage $b): int {
-            if ($a->isDefaultBranch() !== $b->isDefaultBranch()) {
-                return $a->isDefaultBranch() ? -1 : 1;
+        usort($packages, static function (CompletePackage $left, CompletePackage $right): int {
+            if ($left->isDefaultBranch() !== $right->isDefaultBranch()) {
+                return $left->isDefaultBranch() ? -1 : 1;
             }
-            if (Comparator::greaterThan($a->getVersion(), $b->getVersion())) {
+            if (Comparator::greaterThan($left->getVersion(), $right->getVersion())) {
                 return -1;
             }
-            if (Comparator::lessThan($a->getVersion(), $b->getVersion())) {
+            if (Comparator::lessThan($left->getVersion(), $right->getVersion())) {
                 return 1;
             }
 
-            return strnatcasecmp($a->getPrettyVersion(), $b->getPrettyVersion());
+            return strnatcasecmp($left->getPrettyVersion(), $right->getPrettyVersion());
         });
 
         return $packages;

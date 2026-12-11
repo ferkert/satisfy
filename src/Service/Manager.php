@@ -18,25 +18,20 @@ use Symfony\Component\Lock\LockInterface;
  */
 class Manager
 {
-    private LockInterface $lock;
-
-    private PersisterInterface $persister;
+    private readonly LockInterface $lock;
 
     private ?Configuration $configuration = null;
 
     /**
      * Constructor
      */
-    public function __construct(LockFactory $satisLockFactory, JsonPersister $persister)
+    public function __construct(LockFactory $satisLockFactory, private readonly JsonPersister $persister)
     {
         $this->lock = $satisLockFactory->createLock('satis');
-        $this->persister = $persister;
     }
 
     /**
      * Find repositories
-     *
-     * @return RepositoryInterface[]|\ArrayIterator
      */
     public function getRepositories(): \ArrayIterator
     {
@@ -164,13 +159,13 @@ class Manager
 
     public function getConfig(): Configuration
     {
-        if ($this->configuration) {
+        if ($this->configuration instanceof Configuration) {
             return $this->configuration;
         }
 
         try {
             $this->configuration = $this->persister->load();
-        } catch (MissingConfigException $e) {
+        } catch (MissingConfigException) {
             // use default config if file is missing or empty
             $this->configuration = new Configuration();
             // Only new configurations get Satisfy's package page: an existing satis.json without

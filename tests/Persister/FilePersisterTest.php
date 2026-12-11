@@ -94,8 +94,14 @@ class FilePersisterTest extends KernelTestCase
                 new ConfigurationNormalizer(),
                 new ObjectNormalizer(
                     classMetadataFactory: new ClassMetadataFactory(new AttributeLoader()),
-                    nameConverter: new MetadataAwareNameConverter($classMetadataFactory, new CamelCaseToSnakeCaseNameConverter()),
-                    propertyTypeExtractor: new PropertyInfoExtractor([], [new PhpDocExtractor(), new ReflectionExtractor()])
+                    nameConverter: new MetadataAwareNameConverter(
+                        $classMetadataFactory,
+                        new CamelCaseToSnakeCaseNameConverter()
+                    ),
+                    propertyTypeExtractor: new PropertyInfoExtractor(
+                        [],
+                        [new PhpDocExtractor(), new ReflectionExtractor()]
+                    )
                 ),
             ],
             [new JsonEncoder()]

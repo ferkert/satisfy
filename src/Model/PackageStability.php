@@ -1,19 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Model;
 
 class PackageStability
 {
-    /** @var string */
-    private $package;
-
-    /** @var string */
-    private $stability;
-
-    public function __construct(string $package, string $stability)
+    public function __construct(private string $package, private string $stability)
     {
-        $this->package = $package;
-        $this->stability = $stability;
     }
 
     public function getPackage(): string

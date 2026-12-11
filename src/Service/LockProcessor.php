@@ -11,14 +11,11 @@ use Playbloom\Model\Repository;
  */
 class LockProcessor
 {
-    private Manager $manager;
-
     /**
      * Constructor
      */
-    public function __construct(Manager $manager)
+    public function __construct(private readonly Manager $manager)
     {
-        $this->manager = $manager;
     }
 
     /**
@@ -33,7 +30,7 @@ class LockProcessor
     /**
      * Reads and decodes json from given file.
      */
-    private function getComposerLockData(\SplFileObject $file)
+    private function getComposerLockData(\SplFileObject $file): mixed
     {
         $json = file_get_contents($file->getRealPath());
 

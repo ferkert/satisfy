@@ -8,30 +8,19 @@ use Symfony\Component\Filesystem\Filesystem;
 
 class FilePersister implements PersisterInterface
 {
-    /** @var Filesystem */
-    private $filesystem;
-
-    /** @var string */
-    private $filename;
-
-    /** @var string */
-    private $logPath;
-
-    public function __construct(Filesystem $filesystem, string $filename, string $logPath)
-    {
-        $this->filesystem = $filesystem;
-        $this->filename = $filename;
-        $this->logPath = $logPath;
+    public function __construct(
+        private readonly Filesystem $filesystem,
+        private readonly string $filename,
+        private readonly string $logPath,
+    ) {
     }
 
     /**
      * Load content from file
      *
      * @throws MissingConfigException When config file is missing or empty
-     *
-     * @return string
      */
-    public function load()
+    public function load(): string
     {
         if (!$this->filesystem->exists($this->filename)) {
             throw new MissingConfigException('Satis file is missing');
@@ -62,7 +51,7 @@ class FilePersister implements PersisterInterface
         try {
             $this->checkPermissions();
             $this->createBackup();
-            if (false === @file_put_contents($this->filename, $content)) {
+            if (false === file_put_contents($this->filename, $content)) {
                 throw new IOException(sprintf('Failed to write file "%s".', $this->filename), 0, null, $this->filename);
             }
         } catch (\Exception $exception) {
@@ -73,7 +62,7 @@ class FilePersister implements PersisterInterface
     /**
      * Create backup file for current configuration.
      */
-    public function createBackup()
+    public function createBackup(): void
     {
         if (!file_exists($this->filename)) {
             return;
@@ -98,10 +87,12 @@ class FilePersister implements PersisterInterface
             if (!is_writable($this->filename)) {
                 throw new IOException(sprintf('File "%s" is not writable.', $this->filename));
             }
-        } else {
-            if (!is_writable(dirname($this->filename))) {
-                throw new IOException(sprintf('Path "%s" is not writable.', dirname($this->filename)));
-            }
+
+            return;
+        }
+
+        if (!is_writable(dirname($this->filename))) {
+            throw new IOException(sprintf('Path "%s" is not writable.', dirname($this->filename)));
         }
     }
 }

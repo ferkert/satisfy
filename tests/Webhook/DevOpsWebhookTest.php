@@ -1,6 +1,7 @@
 <?php
 
 /** @noinspection PhpUndefinedMethodInspection */
+
 declare(strict_types=1);
 
 namespace Playbloom\Tests\Webhook;
@@ -23,7 +24,7 @@ class DevOpsWebhookTest extends TestCase
 {
     use ProphecyTrait;
 
-    protected const secret = '12345';
+    protected const SECRET = '12345';
 
     #[DataProvider('invalidRequestProvider')]
     public function testInvalidRequest(Request $request): void
@@ -31,7 +32,11 @@ class DevOpsWebhookTest extends TestCase
         $this->expectException(BadRequestHttpException::class);
 
         /** @noinspection PhpParamsInspection */
-        $handler = new DevOpsWebhook($this->getManagerMock()->reveal(), $this->getDispatcherMock()->reveal(), self::secret);
+        $handler = new DevOpsWebhook(
+            $this->getManagerMock()->reveal(),
+            $this->getDispatcherMock()->reveal(),
+            self::SECRET
+        );
         $handler->getResponse($request);
     }
 
@@ -55,9 +60,9 @@ class DevOpsWebhookTest extends TestCase
             )
             ->shouldBeCalledTimes(1);
 
-        $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/devops-push.json'), self::secret);
+        $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/devops-push.json'), self::SECRET);
         /** @noinspection PhpParamsInspection */
-        $handler = new DevOpsWebhook($manager->reveal(), $dispatcher->reveal(), self::secret);
+        $handler = new DevOpsWebhook($manager->reveal(), $dispatcher->reveal(), self::SECRET);
         $response = $handler->getResponse($request);
 
         self::assertEquals(Response::HTTP_OK, $response->getStatusCode());
@@ -81,7 +86,7 @@ class DevOpsWebhookTest extends TestCase
         $this->expectExceptionMessage('Invalid Token');
         $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/devops-push.json'), 'invalid-token');
         /** @noinspection PhpParamsInspection */
-        $handler = new DevOpsWebhook($manager->reveal(), $dispatcher->reveal(), self::secret);
+        $handler = new DevOpsWebhook($manager->reveal(), $dispatcher->reveal(), self::SECRET);
         $response = $handler->getResponse($request);
 
         self::assertEquals(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
@@ -91,7 +96,7 @@ class DevOpsWebhookTest extends TestCase
     {
         yield [self::createRequest([], '')];
 
-        yield [self::createRequest([], self::secret)];
+        yield [self::createRequest([], self::SECRET)];
 
         yield [self::createRequest(['resource' => ['repository' => ['url' => '']]])];
     }

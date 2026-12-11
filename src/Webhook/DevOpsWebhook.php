@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 class DevOpsWebhook extends AbstractWebhook
 {
-    private const HTTP_TOKEN = 'X-DEVOPS-TOKEN';
+    private const string HTTP_TOKEN = 'X-DEVOPS-TOKEN';
 
     public function __construct(
         Manager $manager,
@@ -51,7 +51,7 @@ class DevOpsWebhook extends AbstractWebhook
         }
         $repositoryUrlHttp = $content['resource']['repository']['url'];
         $repositoryUrlPattern = preg_replace('/(https:\/\/)([^\/]+)(.+)/', '$3', $repositoryUrlHttp);
-        $repository = $this->manager->findByUrl('#'.$repositoryUrlPattern.'$#');
+        $repository = $this->manager->findByUrl('#' . $repositoryUrlPattern . '$#');
         if (!$repository instanceof RepositoryInterface) {
             throw new \InvalidArgumentException('Invalid Repository');
         }

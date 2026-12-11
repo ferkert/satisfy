@@ -47,26 +47,27 @@ class BuildCommandTest extends KernelTestCase
     protected function tearDown(): void
     {
         $this->vfsRoot = null;
-        self::restoreComposerErrorHandlers();
+        $this->restoreComposerErrorHandlers();
         parent::tearDown();
     }
 
     /**
      * Satis registers Composer's error handler on every run and never removes it.
      */
-    private static function restoreComposerErrorHandlers(): void
+    private function restoreComposerErrorHandlers(): void
     {
         while (true) {
             $current = set_error_handler(null);
             restore_error_handler();
-            if ([ErrorHandler::class, 'handle'] !== $current) {
+            // registered as [ErrorHandler::class, 'handle'], see ErrorHandler::register()
+            if (!is_array($current) || ErrorHandler::class !== $current[0]) {
                 return;
             }
             restore_error_handler();
         }
     }
 
-    public function testMissingConfigBuildMustFail()
+    public function testMissingConfigBuildMustFail(): void
     {
         $file = $this->vfsRoot->url() . '/satis.json';
         $input = $this->createInput($file);
@@ -81,7 +82,7 @@ class BuildCommandTest extends KernelTestCase
         $this->assertStringContainsString('File not found: ' . $file, $outputContent);
     }
 
-    public function testMinimalConfigBuild()
+    public function testMinimalConfigBuild(): void
     {
         $file = new vfsStreamFile('satis.json');
         $file->setContent(file_get_contents(__DIR__ . '/../../../fixtures/satis-minimal.json'));
@@ -104,20 +105,26 @@ class BuildCommandTest extends KernelTestCase
         $this->assertTrue($include->hasChildren());
     }
 
-    public function testDefaultFormConfigBuild()
+    public function testDefaultFormConfigBuild(): void
     {
         $file = new vfsStreamFile('satis.json');
         $this->vfsRoot->addChild($file);
 
-        $container = self::bootKernel()->getContainer();
+        self::bootKernel()->getContainer();
         $classMetadataFactory = new ClassMetadataFactory(new AttributeLoader());
         $serializer = new Serializer(
             [
                 new ConfigurationNormalizer(),
                 new ObjectNormalizer(
                     classMetadataFactory: new ClassMetadataFactory(new AttributeLoader()),
-                    nameConverter: new MetadataAwareNameConverter($classMetadataFactory, new CamelCaseToSnakeCaseNameConverter()),
-                    propertyTypeExtractor: new PropertyInfoExtractor([], [new PhpDocExtractor(), new ReflectionExtractor()])
+                    nameConverter: new MetadataAwareNameConverter(
+                        $classMetadataFactory,
+                        new CamelCaseToSnakeCaseNameConverter()
+                    ),
+                    propertyTypeExtractor: new PropertyInfoExtractor(
+                        [],
+                        [new PhpDocExtractor(), new ReflectionExtractor()]
+                    )
                 ),
             ],
             [new JsonEncoder()]
@@ -166,7 +173,7 @@ class BuildCommandTest extends KernelTestCase
 
     protected function createInput(string $file, string $outputDir = ''): ArrayInput
     {
-        $input = new ArrayInput(
+        return new ArrayInput(
             [
                 'command' => 'build',
                 'file' => $file,
@@ -174,7 +181,5 @@ class BuildCommandTest extends KernelTestCase
                 '-vv',
             ]
         );
-
-        return $input;
     }
 }

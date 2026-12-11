@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Form\Type;
 
 use Playbloom\Model\PackageConstraint;
@@ -11,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class PackageConstraintType extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -44,7 +47,7 @@ class PackageConstraintType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => PackageConstraint::class,
-            'empty_data' => static fn () => new PackageConstraint('', ''),
+            'empty_data' => static fn (): PackageConstraint => new PackageConstraint('', ''),
         ]);
     }
 

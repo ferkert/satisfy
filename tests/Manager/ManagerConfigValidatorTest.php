@@ -36,7 +36,7 @@ class ManagerConfigValidatorTest extends TestCase
     }
 
     #[DataProvider('configFileProvider')]
-    public function testConfigIsMatchingSatisSchema($configFilename): void
+    public function testConfigIsMatchingSatisSchema(string $configFilename): void
     {
         $this->assertTrue(copy($configFilename, $this->config->url()));
         $persister = $this->prophesize(JsonPersister::class);
@@ -48,7 +48,6 @@ class ManagerConfigValidatorTest extends TestCase
             ->shouldBeCalled();
 
         $lockFactory = new LockFactory(new FlockStore());
-        /** @var Manager $manager */
         $manager = new Manager($lockFactory, $persister->reveal());
         $manager->addAll([]);
 

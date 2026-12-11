@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Model;
 
 use Symfony\Component\Serializer\Attribute\SerializedName;
@@ -11,48 +13,24 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
  */
 class Archive
 {
-    /**
-     * @var string
-     */
-    private $directory = '';
+    private string $directory = '';
 
-    /**
-     * @var string
-     */
-    private $format = 'tar';
+    private string $format = 'tar';
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('absolute-directory')]
-    private $absoluteDirectory;
+    private ?string $absoluteDirectory = null;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('skip-dev')]
-    private $skipDev = false;
+    private bool $skipDev = false;
 
-    /**
-     * @var array
-     */
-    private $whitelist = [];
+    private array $whitelist = [];
 
-    /**
-     * @var array
-     */
-    private $blacklist = [];
+    private array $blacklist = [];
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('prefix-url')]
-    private $prefixUrl;
+    private ?string $prefixUrl = null;
 
-    /**
-     * @var bool
-     */
-    private $checksum = true;
+    private bool $checksum = true;
 
     #[SerializedName('ignore-filters')]
     private bool $ignoreFilters = false;

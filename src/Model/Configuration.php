@@ -2,16 +2,24 @@
 
 namespace Playbloom\Model;
 
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\ExcessiveClassComplexity;
+use PHPMD\Rule\Design\TooManyFields;
+use PHPMD\Rule\ExcessivePublicCount;
 use Symfony\Component\Serializer\Attribute\SerializedName;
 use Webmozart\Assert\Assert;
 
 /**
  * Configuration class
  *
- * Represent a satis configuration file
+ * Represent a satis configuration file. It has a field with accessors for every option of
+ * satis.json, hence its size.
  *
  * @author Ludovic Fleury <ludo.fleury@gmail.com>
  */
+#[SuppressWarnings(TooManyFields::class)]
+#[SuppressWarnings(ExcessivePublicCount::class)]
+#[SuppressWarnings(ExcessiveClassComplexity::class)]
 class Configuration
 {
     /**
@@ -23,107 +31,65 @@ class Configuration
     /** Satisfy's template for the package page, relative to the project root (where Satis runs). */
     public const DEFAULT_TWIG_TEMPLATE = 'templates/package_page.html.twig';
 
-    /**
-     * @var string
-     */
-    private $name = 'ferkert/satisfy';
+    private string $name = 'ferkert/satisfy';
 
-    /**
-     * @var string
-     */
-    private $description = '';
+    private ?string $description = '';
 
-    /**
-     * @var string
-     */
-    private $homepage = 'http://localhost';
+    private string $homepage = 'http://localhost';
 
-    /**
-     * @var bool
-     */
     #[SerializedName('output-html')]
-    private $outputHtml = true;
+    private bool $outputHtml = true;
 
     /**
      * @var RepositoryInterface[]|\ArrayIterator
      */
-    private $repositories;
+    private \ArrayIterator $repositories;
 
     /**
      * @var PackageConstraint[]
      */
     #[SerializedName('require')]
-    private $require;
+    private ?array $require = null;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('require-all')]
-    private $requireAll = false;
+    private bool $requireAll = false;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('require-dependencies')]
-    private $requireDependencies = false;
+    private bool $requireDependencies = false;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('require-dev-dependencies')]
-    private $requireDevDependencies = false;
+    private bool $requireDevDependencies = false;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('require-dependency-filter')]
-    private $requireDependencyFilter = true;
+    private bool $requireDependencyFilter = true;
 
     /**
      * @var string[]|null
      */
     #[SerializedName('strip-hosts')]
-    private $stripHosts;
+    private ?array $stripHosts = null;
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('include-filename')]
-    private $includeFilename;
+    private ?string $includeFilename = null;
 
-    /**
-     * @var Archive|null
-     */
-    private $archive;
+    private ?Archive $archive = null;
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('minimum-stability')]
-    private $minimumStability = 'dev';
+    private ?string $minimumStability = 'dev';
 
     /**
      * @var PackageStability[]
      */
     #[SerializedName('minimum-stability-per-package')]
-    private $minimumStabilityPerPackage = [];
+    private array $minimumStabilityPerPackage = [];
 
-    /**
-     * @var bool
-     */
-    private $providers = false;
+    private bool $providers = false;
 
-    /**
-     * @var int|null
-     */
     #[SerializedName('providers-history-size')]
-    private $providersHistorySize;
+    private ?int $providersHistorySize = null;
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('twig-template')]
-    private $twigTemplate;
+    private ?string $twigTemplate = null;
 
     /**
      * @var Abandoned[]
@@ -140,23 +106,14 @@ class Configuration
      */
     private $config;
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('notify-batch')]
-    private $notifyBatch;
+    private ?string $notifyBatch = null;
 
-    /**
-     * @var string|null
-     */
     #[SerializedName('_comment')]
-    private $comment;
+    private ?string $comment = null;
 
-    /**
-     * @var bool
-     */
     #[SerializedName('pretty-print')]
-    private $prettyPrint = true;
+    private bool $prettyPrint = true;
 
     /**
      * Configuration constructor.
@@ -394,11 +351,11 @@ class Configuration
     {
         if (empty($config)) {
             $this->config = null;
-        } elseif (is_string($config)) {
-            $this->config = json_decode($config, true);
-        } else {
-            $this->config = $config;
+
+            return;
         }
+
+        $this->config = is_string($config) ? json_decode($config, true) : $config;
     }
 
     public function getNotifyBatch(): ?string
@@ -406,7 +363,7 @@ class Configuration
         return $this->notifyBatch;
     }
 
-    public function setNotifyBatch(?string $notifyBatch = null)
+    public function setNotifyBatch(?string $notifyBatch = null): void
     {
         $this->notifyBatch = $notifyBatch;
     }

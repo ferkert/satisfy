@@ -22,7 +22,7 @@ class GitlabWebhookTest extends TestCase
     use ProphecyTrait;
 
     #[DataProvider('invalidRequestProvider')]
-    public function testInvalidRequest($request): void
+    public function testInvalidRequest(Request $request): void
     {
         $this->expectException(BadRequestHttpException::class);
 
@@ -141,7 +141,11 @@ class GitlabWebhookTest extends TestCase
 
         $this->expectException(BadRequestHttpException::class);
         $this->expectExceptionMessage('Invalid Token');
-        $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/gitlab-push.json'), 'push', 'invalid-token');
+        $request = self::createRequest(
+            file_get_contents(__DIR__ . '/../fixtures/gitlab-push.json'),
+            'push',
+            'invalid-token'
+        );
         $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal());
         $response = $handler->getResponse($request);
 
@@ -167,7 +171,7 @@ class GitlabWebhookTest extends TestCase
         $dispatcher = $this->getDispatcherMock();
         $dispatcher
             ->dispatch(Argument::type(BuildEvent::class))
-            ->will(function ($args) {
+            ->will(function ($args): BuildEvent {
                 $event = $args[0];
                 Assert::assertInstanceOf(BuildEvent::class, $event);
                 $event->setStatus(0);
@@ -208,7 +212,7 @@ class GitlabWebhookTest extends TestCase
             ->willReturnArgument(0);
 
         $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', true);
-        $response = $handler->getResponse($request);
+        $handler->getResponse($request);
     }
 
     public function testAutoAddPreferSshFallback(): void
@@ -235,7 +239,7 @@ class GitlabWebhookTest extends TestCase
             ->willReturnArgument(0);
 
         $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', true);
-        $response = $handler->getResponse($request);
+        $handler->getResponse($request);
     }
 
     public function testAutoAddPreferHttps(): void
@@ -267,7 +271,7 @@ class GitlabWebhookTest extends TestCase
             ->willReturnArgument(0);
 
         $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', false);
-        $response = $handler->getResponse($request);
+        $handler->getResponse($request);
     }
 
     public function testAutoAddPreferHttpsFallback(): void
@@ -295,7 +299,7 @@ class GitlabWebhookTest extends TestCase
             ->willReturnArgument(0);
 
         $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', false);
-        $response = $handler->getResponse($request);
+        $handler->getResponse($request);
     }
 
     protected static function createRequest($content, string $event = 'push', ?string $token = null): Request

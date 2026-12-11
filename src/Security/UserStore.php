@@ -139,7 +139,9 @@ class UserStore
         foreach ($data as $username => $entry) {
             $username = (string) $username;
             if (!is_array($entry) || !is_string($entry['password'] ?? null)) {
-                throw new \UnexpectedValueException(sprintf('Invalid entry for user "%s" in "%s".', $username, $filename));
+                throw new \UnexpectedValueException(
+                    sprintf('Invalid entry for user "%s" in "%s".', $username, $filename),
+                );
             }
             $users[$username] = new User($username, $entry['password'], true === ($entry['admin'] ?? false));
         }
@@ -151,7 +153,9 @@ class UserStore
     {
         foreach (['public', Configuration::OUTPUT_DIR] as $servedDir) {
             if (Path::isBasePath(Path::join($this->projectDir, $servedDir), $this->filename)) {
-                throw new \LogicException(sprintf('The users file "%s" must not be inside "%s".', $this->filename, $servedDir));
+                throw new \LogicException(
+                    sprintf('The users file "%s" must not be inside "%s".', $this->filename, $servedDir),
+                );
             }
         }
 

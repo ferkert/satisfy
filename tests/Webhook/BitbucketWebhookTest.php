@@ -30,7 +30,7 @@ class BitbucketWebhookTest extends KernelTestCase
     }
 
     #[DataProvider('invalidRequestProvider')]
-    public function testInvalidRequestMustThrowException($request): void
+    public function testInvalidRequestMustThrowException(Request $request): void
     {
         $this->expectException(BadRequestHttpException::class);
         $controller = self::$kernel->getContainer()->get(WebhookController::class);
@@ -74,7 +74,15 @@ class BitbucketWebhookTest extends KernelTestCase
             ->shouldBeCalled()
             ->willReturn(0);
 
-        $command = ['bin/satis', 'build', 'vfs://root/satis.json', 'var/repository', '--skip-errors', '--no-ansi', '--verbose'];
+        $command = [
+            'bin/satis',
+            'build',
+            'vfs://root/satis.json',
+            'var/repository',
+            '--skip-errors',
+            '--no-ansi',
+            '--verbose',
+        ];
         $command[] = '--repository-url=git@bitbucket.org:test/test.git';
         $command[] = '--repository-strict';
         $processFactory

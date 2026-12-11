@@ -11,19 +11,16 @@ use Symfony\Component\Process\Exception\RuntimeException;
 
 class SatisBuildRunner
 {
-    protected string $satisFilename;
-
-    protected ProcessFactory $processFactory;
-
     protected int $timeout = 600;
 
     protected LockInterface $lock;
 
-    public function __construct(string $satisFilename, LockFactory $buildLockFactory, ProcessFactory $processFactory)
-    {
-        $this->satisFilename = $satisFilename;
+    public function __construct(
+        protected string $satisFilename,
+        LockFactory $buildLockFactory,
+        protected ProcessFactory $processFactory,
+    ) {
         $this->lock = $buildLockFactory->createLock('build');
-        $this->processFactory = $processFactory;
     }
 
     public function setProcessFactory(ProcessFactory $processFactory): self
@@ -33,9 +30,6 @@ class SatisBuildRunner
         return $this;
     }
 
-    /**
-     * @return \Generator|string[]
-     */
     public function run(): \Generator
     {
         $this->lock->acquire(true);
@@ -61,14 +55,13 @@ class SatisBuildRunner
 
     public function onBuild(BuildEvent $event): void
     {
-        $repository = $event->getRepository();
-        $command = $this->getCommandLine($repository ? $repository->getUrl() : null);
+        $command = $this->getCommandLine($event->getRepository()?->getUrl());
         $process = $this->processFactory->create($command, $this->timeout);
 
         try {
             $this->lock->acquire(true);
             $status = $process->run();
-        } catch (RuntimeException $exception) {
+        } catch (RuntimeException) {
             $status = 1;
         } finally {
             $this->lock->release();
@@ -84,7 +77,11 @@ class SatisBuildRunner
     {
         $command = ['bin/satis', 'build'];
         // relative to the project root, the working directory of the build process
-        array_push($command, $this->satisFilename, Configuration::OUTPUT_DIR, '--skip-errors', '--no-ansi', '--verbose');
+        $command[] = $this->satisFilename;
+        $command[] = Configuration::OUTPUT_DIR;
+        $command[] = '--skip-errors';
+        $command[] = '--no-ansi';
+        $command[] = '--verbose';
         if (!empty($repositoryUrl)) {
             $command[] = sprintf('--repository-url=%s', $repositoryUrl);
             // keep it while satis fails to build with one repo dependencies

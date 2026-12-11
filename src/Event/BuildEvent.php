@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Event;
 
 use Playbloom\Model\RepositoryInterface;
@@ -9,34 +11,23 @@ class BuildEvent extends Event
 {
     public const EVENT_NAME = 'satis_build';
 
-    /** @var RepositoryInterface|null */
-    private $repository;
+    private ?int $status = null;
 
-    /** @var int|null */
-    private $status;
-
-    public function __construct(?RepositoryInterface $repository = null)
+    public function __construct(private readonly ?RepositoryInterface $repository = null)
     {
-        $this->repository = $repository;
     }
 
-    /**
-     * @return RepositoryInterface|null
-     */
-    public function getRepository()
+    public function getRepository(): ?RepositoryInterface
     {
         return $this->repository;
     }
 
-    /**
-     * @return int|null
-     */
-    public function getStatus()
+    public function getStatus(): ?int
     {
         return $this->status;
     }
 
-    public function setStatus(int $status)
+    public function setStatus(int $status): void
     {
         $this->status = $status;
     }

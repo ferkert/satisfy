@@ -1,19 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Process;
 
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Controversial\Superglobals;
 use Symfony\Component\Process\Process;
 
 class ProcessFactory
 {
-    protected string $rootPath;
-
-    protected string $composerHome;
-
-    public function __construct(string $rootPath, string $composerHome)
+    public function __construct(protected string $rootPath, protected string $composerHome)
     {
-        $this->rootPath = $rootPath;
-        $this->composerHome = $composerHome;
     }
 
     public function getRootPath(): string
@@ -29,12 +27,20 @@ class ProcessFactory
         return new Process($command, $this->rootPath, $this->getEnv(), null, $timeout);
     }
 
+    /**
+     * The environment of the current process, including the variables from the .env files.
+     */
+    #[SuppressWarnings(Superglobals::class)]
     protected function getEnv(): array
     {
         $env = [];
 
         foreach ($_SERVER as $k => $v) {
-            if (is_string($v) && false !== $v = getenv($k)) {
+            if (!is_string($v)) {
+                continue;
+            }
+            $v = getenv($k);
+            if (false !== $v) {
                 $env[$k] = $v;
             }
         }

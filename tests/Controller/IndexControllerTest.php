@@ -16,7 +16,10 @@ class IndexControllerTest extends KernelTestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertStringStartsWith('<!DOCTYPE html>', ltrim((string) $response->getContent()));
-        self::assertStringContainsString('Composer Repository currently not available', (string) $response->getContent());
+        self::assertStringContainsString(
+            'Composer Repository currently not available',
+            (string) $response->getContent()
+        );
     }
 
     public function testBuiltIndexIsServedWithoutAdminPartsForUsers(): void
@@ -35,8 +38,8 @@ class IndexControllerTest extends KernelTestCase
         $authorizationChecker->method('isGranted')->willReturn($admin);
         $controller = new IndexController($projectDir);
         $controller->setContainer(new ServiceLocator([
-            'twig' => static fn () => $container->get('twig'),
-            'security.authorization_checker' => static fn () => $authorizationChecker,
+            'twig' => static fn (): object => $container->get('twig'),
+            'security.authorization_checker' => static fn (): AuthorizationCheckerInterface => $authorizationChecker,
         ]));
 
         return $controller;

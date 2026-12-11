@@ -20,7 +20,7 @@ class SecurityControllerTest extends WebTestCase
         vfsStream::setup();
     }
 
-    public function testAdminLogin()
+    public function testAdminLogin(): void
     {
         $client = self::createClient();
         $client->disableReboot();

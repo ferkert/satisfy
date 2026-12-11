@@ -24,7 +24,9 @@ class ComposerLockValidator extends ConstraintValidator
             return;
         }
         if (!$data instanceof UploadedFile) {
-            throw new InvalidArgumentException(sprintf('This validator expects a UploadedFile, given "%s"', get_debug_type($data)));
+            throw new InvalidArgumentException(
+                sprintf('This validator expects a UploadedFile, given "%s"', get_debug_type($data)),
+            );
         }
 
         $composerData = json_decode(file_get_contents($data->openFile()->getRealPath()));
@@ -50,10 +52,10 @@ class ComposerLockValidator extends ConstraintValidator
     /**
      * Returns schema data for validation.
      */
-    private function getSchema(string $path)
+    private function getSchema(string $path): mixed
     {
-        $schema_json = file_get_contents($path);
+        $schemaJson = file_get_contents($path);
 
-        return json_decode($schema_json);
+        return json_decode($schemaJson);
     }
 }

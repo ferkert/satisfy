@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Security;
 
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
@@ -19,7 +21,7 @@ class UserProvider implements UserProviderInterface
     public function loadUserByIdentifier(string $identifier): User
     {
         $user = $this->store->find($identifier);
-        if (null === $user) {
+        if (!$user instanceof User) {
             $exception = new UserNotFoundException();
             $exception->setUserIdentifier($identifier);
 

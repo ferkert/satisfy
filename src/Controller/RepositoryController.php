@@ -16,16 +16,8 @@ use Symfony\Component\Routing\Attribute\Route;
 
 class RepositoryController extends AbstractProtectedController
 {
-    /** @var Manager */
-    private $manager;
-
-    /** @var LockProcessor */
-    private $lockProcessor;
-
-    public function __construct(Manager $manager, LockProcessor $lockProcessor)
+    public function __construct(private readonly Manager $manager, private readonly LockProcessor $lockProcessor)
     {
-        $this->manager = $manager;
-        $this->lockProcessor = $lockProcessor;
     }
 
     #[Route('/admin', name: 'repository', methods: ['GET'])]
@@ -45,7 +37,7 @@ class RepositoryController extends AbstractProtectedController
             'repositories' => [$satisRepository],
         ];
 
-        return $this->render('views/home.html.twig', compact('config', 'repositories'));
+        return $this->render('views/home.html.twig', ['config' => $config, 'repositories' => $repositories]);
     }
 
     #[Route('/admin/new', name: 'repository_new', methods: ['GET', 'POST'])]
@@ -74,9 +66,6 @@ class RepositoryController extends AbstractProtectedController
         return $this->render('views/new.html.twig', ['form' => $form->createView()]);
     }
 
-    /**
-     * @return RedirectResponse|Response
-     */
     #[Route('/admin/upload', name: 'repository_upload', methods: ['GET', 'POST'])]
     public function uploadAction(Request $request): Response
     {
@@ -99,7 +88,12 @@ class RepositoryController extends AbstractProtectedController
         return $this->render('views/upload.html.twig', ['form' => $form->createView()]);
     }
 
-    #[Route('/admin/edit/{repository}', name: 'repository_edit', requirements: ['repository' => '[a-zA-Z0-9_-]+'], methods: ['GET', 'POST'])]
+    #[Route(
+        '/admin/edit/{repository}',
+        name: 'repository_edit',
+        requirements: ['repository' => '[a-zA-Z0-9_-]+'],
+        methods: ['GET', 'POST'],
+    )]
     public function editAction(Request $request): Response
     {
         $this->checkAccess();
@@ -127,7 +121,12 @@ class RepositoryController extends AbstractProtectedController
         return $this->render('views/edit.html.twig', ['form' => $form->createView()]);
     }
 
-    #[Route('/admin/delete/{repository}', name: 'repository_delete', requirements: ['repository' => '[a-zA-Z0-9_-]+'], methods: ['GET', 'DELETE'])]
+    #[Route(
+        '/admin/delete/{repository}',
+        name: 'repository_delete',
+        requirements: ['repository' => '[a-zA-Z0-9_-]+'],
+        methods: ['GET', 'DELETE'],
+    )]
     public function deleteAction(Request $request): Response
     {
         $this->checkAccess();

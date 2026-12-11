@@ -36,8 +36,14 @@ class UserControllerTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
         $rows = $crawler->filter('.repo-list .list-group-item');
-        $this->assertSame(['admin', 'Bob', 'carol'], $rows->filter('.repo-url')->each(static fn ($node) => $node->text()));
-        $this->assertSame(['Admin', 'Admin', 'User'], $rows->filter('.badge')->each(static fn ($node) => $node->text()));
+        $this->assertSame(
+            ['admin', 'Bob', 'carol'],
+            $rows->filter('.repo-url')->each(static fn ($node) => $node->text())
+        );
+        $this->assertSame(
+            ['Admin', 'Admin', 'User'],
+            $rows->filter('.badge')->each(static fn ($node) => $node->text())
+        );
         $this->assertSame('you', $rows->eq(0)->filter('.repo-source')->text());
         $this->assertCount(1, $crawler->filter('.repo-list .repo-source'));
         $this->assertSelectorTextContains('.app-nav .nav-link.active', 'Users');
@@ -220,7 +226,10 @@ class UserControllerTest extends WebTestCase
         // the admin is still signed in as themselves, not as dave
         $crawler = $client->followRedirect();
         $this->assertResponseIsSuccessful();
-        $this->assertSame('admin', $crawler->filter('.repo-list .repo-source')->closest('.repo-link')?->filter('.repo-url')->text());
+        $this->assertSame(
+            'admin',
+            $crawler->filter('.repo-list .repo-source')->closest('.repo-link')?->filter('.repo-url')->text()
+        );
 
         // Composer is turned away with the old password
         $client->request(Request::METHOD_GET, '/packages.json', [], [], [
@@ -244,7 +253,10 @@ class UserControllerTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(Response::HTTP_UNPROCESSABLE_ENTITY);
-        $this->assertSelectorTextContains('#user_plainPassword_first_error1', 'The password must have at least 8 characters.');
+        $this->assertSelectorTextContains(
+            '#user_plainPassword_first_error1',
+            'The password must have at least 8 characters.'
+        );
         $this->assertSame($user->getPassword(), $this->findUser('dave')?->getPassword());
     }
 

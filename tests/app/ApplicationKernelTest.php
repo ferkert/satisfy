@@ -18,10 +18,10 @@ class ApplicationKernelTest extends WebTestCase
         vfsStream::setup();
         $client = self::createClient();
         $client->loginUser(self::createUser('reader'));
-        $outputDir = $client->getContainer()->getParameter('kernel.project_dir').'/'.Configuration::OUTPUT_DIR;
+        $outputDir = $client->getContainer()->getParameter('kernel.project_dir') . '/' . Configuration::OUTPUT_DIR;
         $filesystem = new Filesystem();
-        if ($filesystem->exists($outputDir.'/index.html')) {
-            $filesystem->rename($outputDir.'/index.html', $renamed = $outputDir.'/_index.html');
+        if ($filesystem->exists($outputDir . '/index.html')) {
+            $filesystem->rename($outputDir . '/index.html', $renamed = $outputDir . '/_index.html');
         }
 
         try {
@@ -31,7 +31,7 @@ class ApplicationKernelTest extends WebTestCase
             self::assertPageTitleSame('Composer Repository currently not available');
         } finally {
             if (isset($renamed)) {
-                $filesystem->rename($renamed, $outputDir.'/index.html');
+                $filesystem->rename($renamed, $outputDir . '/index.html');
             }
         }
     }

@@ -2,6 +2,8 @@
 
 namespace Playbloom\Webhook;
 
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\CleanCode\BooleanArgumentFlag;
 use Playbloom\Model\Repository;
 use Playbloom\Model\RepositoryInterface;
 use Playbloom\Service\Manager;
@@ -10,9 +12,9 @@ use Symfony\Component\HttpFoundation\Request;
 
 class GitlabWebhook extends AbstractWebhook
 {
-    private const HTTP_TOKEN = 'X-GITLAB-TOKEN';
-    private const BODY_HTTP_URL_KEY = 'git_http_url';
-    private const BODY_SSH_URL_KEY = 'git_ssh_url';
+    private const string HTTP_TOKEN = 'X-GITLAB-TOKEN';
+    private const string BODY_HTTP_URL_KEY = 'git_http_url';
+    private const string BODY_SSH_URL_KEY = 'git_ssh_url';
 
     /** @var bool */
     protected $autoAdd = false;
@@ -23,6 +25,10 @@ class GitlabWebhook extends AbstractWebhook
     /** @var array */
     protected $urlCheckOrder = [self::BODY_HTTP_URL_KEY, self::BODY_SSH_URL_KEY];
 
+    /**
+     * The flags are the gitlab.* parameters of the service configuration.
+     */
+    #[SuppressWarnings(BooleanArgumentFlag::class)]
     public function __construct(
         Manager $manager,
         EventDispatcherInterface $dispatcher,
@@ -65,15 +71,16 @@ class GitlabWebhook extends AbstractWebhook
         }
 
         $repository = $this->findRepository($urls);
-        if (!$repository) {
-            if ($this->autoAdd && !empty($originalUrls)) {
-                $repository = new Repository($originalUrls[0], $this->autoAddType);
-                $this->manager->add($repository);
-            } else {
-                $error = sprintf('Cannot find specified repository "%s"', implode(' OR ', $originalUrls));
-                throw new \InvalidArgumentException($error);
-            }
+        if ($repository instanceof RepositoryInterface) {
+            return $repository;
         }
+        if (!$this->autoAdd || [] === $originalUrls) {
+            $error = sprintf('Cannot find specified repository "%s"', implode(' OR ', $originalUrls));
+            throw new \InvalidArgumentException($error);
+        }
+
+        $repository = new Repository($originalUrls[0], $this->autoAddType);
+        $this->manager->add($repository);
 
         return $repository;
     }
@@ -81,9 +88,8 @@ class GitlabWebhook extends AbstractWebhook
     protected function getUrlPattern(string $url): string
     {
         $pattern = '#^' . $url . '$#';
-        $pattern = str_replace(['.', ':'], ['\.', '\:'], $pattern);
 
-        return $pattern;
+        return str_replace(['.', ':'], ['\.', '\:'], $pattern);
     }
 
     protected function validate(Request $request): void

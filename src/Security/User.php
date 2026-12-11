@@ -2,6 +2,8 @@
 
 namespace Playbloom\Security;
 
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\CleanCode\BooleanArgumentFlag;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -9,20 +11,24 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * An account from users.json. Every user may read the package page and use the repository
  * with Composer; only admins may manage it under /admin.
  */
-final class User implements UserInterface, PasswordAuthenticatedUserInterface
+final readonly class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     /**
      * Rules for new accounts, shared by the console commands and the admin interface. "." and
      * ".." are no usernames: browsers resolve them as dot-segments in the edit and delete URLs.
      */
-    public const USERNAME_PATTERN = '/^(?!\.{1,2}$)[a-zA-Z0-9._-]+$/D';
+    public const string USERNAME_PATTERN = '/^(?!\.{1,2}$)[a-zA-Z0-9._-]+$/D';
 
-    public const MIN_PASSWORD_LENGTH = 8;
+    public const int MIN_PASSWORD_LENGTH = 8;
 
+    /**
+     * @param bool $admin The admin flag of the account in users.json
+     */
+    #[SuppressWarnings(BooleanArgumentFlag::class)]
     public function __construct(
-        private readonly string $username,
-        private readonly string $password,
-        private readonly bool $admin = false,
+        private string $username,
+        private string $password,
+        private bool $admin = false,
     ) {
     }
 

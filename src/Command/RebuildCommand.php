@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Command;
 
 use Composer\Satis\Console\Application;
@@ -36,8 +38,7 @@ class RebuildCommand extends Command
             ->addArgument(
                 'packages',
                 InputArgument::IS_ARRAY | InputArgument::OPTIONAL,
-                'Packages that should be built. If not provided, all packages are built.',
-                null
+                'Packages that should be built. If not provided, all packages are built.'
             )
             ->addOption(
                 'lifetime',
@@ -55,10 +56,11 @@ class RebuildCommand extends Command
         $configFile = $this->satisFilename;
         $lifetime = (int)$input->getOption('lifetime');
         $outputDir = $this->projectDir . '/' . Configuration::OUTPUT_DIR;
+        $packagesFile = $outputDir . '/packages.json';
 
-        if (!empty($lifetime) && is_file($configFile)) {
+        if (!empty($lifetime) && is_file($configFile) && is_file($packagesFile)) {
             $modifiedAt = filemtime($configFile);
-            $lastUpdate = @filemtime($outputDir . '/packages.json');
+            $lastUpdate = filemtime($packagesFile);
             if ($modifiedAt < $lastUpdate && time() - $lastUpdate < $lifetime) {
                 return 0;
             }

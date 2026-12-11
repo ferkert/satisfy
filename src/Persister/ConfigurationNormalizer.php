@@ -14,19 +14,24 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterface, SerializerAwareInterface
 {
-    /** @var SerializerInterface */
-    private $serializer;
+    private ?SerializerInterface $serializer = null;
 
-    public function normalize(mixed $data, ?string $format = null, array $context = []): array|string|int|float|bool|\ArrayObject|null
-    {
+    #[\Override]
+    public function normalize(
+        mixed $data,
+        ?string $format = null,
+        array $context = [],
+    ): array|string|int|float|bool|\ArrayObject|null {
         return $data;
     }
 
+    #[\Override]
     public function supportsNormalization(mixed $data, ?string $format = null, array $context = []): bool
     {
         return false;
     }
 
+    #[\Override]
     public function getSupportedTypes(?string $format): array
     {
         return [
@@ -38,6 +43,7 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         ];
     }
 
+    #[\Override]
     public function denormalize(mixed $data, string $type, ?string $format = null, array $context = []): mixed
     {
         if ($type === PackageConstraint::class . '[]') {
@@ -67,10 +73,16 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         return $data;
     }
 
-    public function supportsDenormalization(mixed $data, string $type, ?string $format = null, array $context = []): bool
-    {
-        // Configuration::$repositories is typed as "\ArrayIterator|RepositoryInterface[]". Since Symfony 7 the serializer
-        // tries the \ArrayIterator member first and would build an empty iterator, so handle it here.
+    #[\Override]
+    public function supportsDenormalization(
+        mixed $data,
+        string $type,
+        ?string $format = null,
+        array $context = [],
+    ): bool {
+        // Configuration::$repositories is typed as "\ArrayIterator|RepositoryInterface[]". Since Symfony 7
+        // the serializer tries the \ArrayIterator member first and would build an empty iterator, so handle
+        // it here.
         if (\ArrayIterator::class === $type) {
             return 'repositories' === ($context['deserialization_path'] ?? null);
         }
@@ -87,12 +99,16 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         return false;
     }
 
+    #[\Override]
     public function setSerializer(SerializerInterface $serializer): void
     {
         $this->serializer = $serializer;
     }
 
-    private function denormalizeRequire($data)
+    /**
+     * @return PackageConstraint[]
+     */
+    private function denormalizeRequire($data): array
     {
         $require = [];
         foreach ($data as $package => $constraint) {
@@ -102,7 +118,10 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         return $require;
     }
 
-    private function denormalizeRepositories($data)
+    /**
+     * @return Repository[]
+     */
+    private function denormalizeRepositories($data): array
     {
         $list = [];
         foreach ($data as $item) {

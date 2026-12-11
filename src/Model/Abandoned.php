@@ -1,17 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Model;
 
 class Abandoned
 {
-    private string $package;
-
-    private ?string $replacement;
-
-    public function __construct(string $package, ?string $replacement)
+    public function __construct(private string $package, private ?string $replacement)
     {
-        $this->package = $package;
-        $this->replacement = $replacement;
     }
 
     public function getPackage(): string

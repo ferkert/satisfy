@@ -36,10 +36,15 @@ class PackageController extends AbstractController
         $requested = $request->query->getString('version');
         $version = '' === $requested
             ? PackageMetadata::getDefaultVersion($versions)
-            : array_find($versions, static fn (CompletePackage $version) => $version->getPrettyVersion() === $requested);
+            : array_find(
+                $versions,
+                static fn (CompletePackage $version): bool => $version->getPrettyVersion() === $requested,
+            );
 
         if (null === $version) {
-            throw $this->createNotFoundException([] === $versions ? sprintf('No package "%s" in the repository.', $name) : sprintf('No version "%s" of "%s".', $requested, $name));
+            throw $this->createNotFoundException([] === $versions
+                ? sprintf('No package "%s" in the repository.', $name)
+                : sprintf('No version "%s" of "%s".', $requested, $name));
         }
 
         return $this->render('views/package.html.twig', [
@@ -48,7 +53,7 @@ class PackageController extends AbstractController
             'package' => $package,
             'versions' => $versions,
             'version' => $version,
-            'source_url' => self::withoutCredentials($version->getSupport()['source'] ?? $version->getSourceUrl()),
+            'source_url' => $this->withoutCredentials($version->getSupport()['source'] ?? $version->getSourceUrl()),
             'in_repository' => $this->getPackagesInRepository($version),
         ]);
     }
@@ -69,7 +74,7 @@ class PackageController extends AbstractController
             ...array_keys($version->getReplaces()),
             (string) $version->getReplacementPackage(),
         ];
-        $names = array_unique(array_map(static fn (int|string $name) => strtolower((string) $name), $names));
+        $names = array_unique(array_map(static fn (int|string $name): string => strtolower((string) $name), $names));
 
         return array_values(array_filter($names, $this->metadata->has(...)));
     }
@@ -77,7 +82,7 @@ class PackageController extends AbstractController
     /**
      * Repository URLs may carry an access token (https://token@host/…), which the page must not show.
      */
-    private static function withoutCredentials(?string $url): ?string
+    private function withoutCredentials(?string $url): ?string
     {
         return null === $url ? null : preg_replace('#^(https?://)[^/@]*@#i', '$1', $url);
     }

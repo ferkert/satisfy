@@ -52,14 +52,14 @@ class UserController extends AbstractProtectedController
             $data = $form->getData();
             $username = $data['username'];
 
-            if (null !== $this->store->find($username)) {
-                $form->get('username')->addError(new FormError('A user with this name already exists.'));
-            } else {
+            $exists = $this->store->find($username) instanceof User;
+            if (!$exists) {
                 $this->store->save($this->createUser($username, $data['plainPassword'], $data['admin']));
                 $this->addFlash('success', sprintf('User "%s" added.', $username));
 
                 return $this->redirectToRoute('user');
             }
+            $form->get('username')->addError(new FormError('A user with this name already exists.'));
         }
 
         return $this->render('views/user_form.html.twig', ['form' => $form, 'user' => null]);
@@ -79,9 +79,8 @@ class UserController extends AbstractProtectedController
             $data = $form->getData();
             $password = $data['plainPassword'];
 
-            if ($isSelf && !$data['admin']) {
-                $form->get('admin')->addError(new FormError('You cannot remove your own admin role.'));
-            } else {
+            $removesOwnAdminRole = $isSelf && !$data['admin'];
+            if (!$removesOwnAdminRole) {
                 $updated = null === $password
                     ? new User($user->getUserIdentifier(), $user->getPassword(), $data['admin'])
                     : $this->createUser($user->getUserIdentifier(), $password, $data['admin']);
@@ -97,6 +96,7 @@ class UserController extends AbstractProtectedController
 
                 return $this->redirectToRoute('user');
             }
+            $form->get('admin')->addError(new FormError('You cannot remove your own admin role.'));
         }
 
         return $this->render('views/user_form.html.twig', ['form' => $form, 'user' => $user, 'is_self' => $isSelf]);
@@ -134,7 +134,8 @@ class UserController extends AbstractProtectedController
 
     private function findUser(string $username): User
     {
-        return $this->store->find($username) ?? throw new NotFoundHttpException(sprintf('There is no user "%s".', $username));
+        return $this->store->find($username)
+            ?? throw new NotFoundHttpException(sprintf('There is no user "%s".', $username));
     }
 
     private function isCurrentUser(User $user): bool

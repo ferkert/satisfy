@@ -21,7 +21,7 @@ class GithubWebhookTest extends TestCase
     use ProphecyTrait;
 
     #[DataProvider('invalidRequestProvider')]
-    public function testInvalidRequest($request): void
+    public function testInvalidRequest(Request $request): void
     {
         $this->expectException(BadRequestHttpException::class);
 
@@ -117,7 +117,7 @@ class GithubWebhookTest extends TestCase
             ->willReturn(null);
         $manager
             ->add(Argument::type(Repository::class))
-            ->will(function ($args) use (&$added) {
+            ->will(function ($args) use (&$added): void {
                 $added = $args[0];
             });
 

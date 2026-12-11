@@ -11,7 +11,7 @@ trait SchemaValidatorTrait
     {
         $retriever = new UriRetriever();
 
-        return $retriever->retrieve('file://'.__DIR__.'/../../vendor/composer/satis/res/satis-schema.json');
+        return $retriever->retrieve('file://' . __DIR__ . '/../../vendor/composer/satis/res/satis-schema.json');
     }
 
     protected function validateSchema($content, \stdClass $schema): void

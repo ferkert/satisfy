@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Playbloom\Form\Type;
 
 use Playbloom\Model\Abandoned;
@@ -11,6 +13,7 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 class AbandonedType extends AbstractType
 {
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
@@ -41,7 +44,7 @@ class AbandonedType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Abandoned::class,
-            'empty_data' => static fn () => new Abandoned('', null),
+            'empty_data' => static fn (): Abandoned => new Abandoned('', null),
         ]);
     }
 

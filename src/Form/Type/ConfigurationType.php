@@ -2,6 +2,8 @@
 
 namespace Playbloom\Form\Type;
 
+use PHPMD\Attribute\SuppressWarnings;
+use PHPMD\Rule\Design\CouplingBetweenObjects;
 use Playbloom\Form\DataTransformer\JsonTextTransformer;
 use Playbloom\Model\Configuration;
 use Symfony\Component\Form\AbstractType;
@@ -14,12 +16,22 @@ use Symfony\Component\Form\Extension\Core\Type\UrlType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * The form for satis.json. It couples to a form type and constraint for every kind of option.
+ */
+#[SuppressWarnings(CouplingBetweenObjects::class)]
 class ConfigurationType extends AbstractType
 {
-    /**
-     * {@inheritdoc}
-     */
+    #[\Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
+    {
+        $this->addGeneralFields($builder);
+        $this->addPackageFields($builder);
+        $this->addOutputFields($builder);
+        $builder->get('config')->addModelTransformer(new JsonTextTransformer());
+    }
+
+    private function addGeneralFields(FormBuilderInterface $builder): void
     {
         $builder
             ->add('name', TextType::class, [
@@ -37,7 +49,15 @@ class ConfigurationType extends AbstractType
                 'constraints' => [
                     new Assert\NotBlank(),
                 ],
-            ])
+            ]);
+    }
+
+    /**
+     * The options that select the packages of the repository.
+     */
+    private function addPackageFields(FormBuilderInterface $builder): void
+    {
+        $builder
             ->add('require', CollectionType::class, [
                 'required' => false,
                 'allow_add' => true,
@@ -104,7 +124,15 @@ class ConfigurationType extends AbstractType
                 'constraints' => [
                     new Assert\Valid(),
                 ],
-            ])
+            ]);
+    }
+
+    /**
+     * The options for the files that Satis writes.
+     */
+    private function addOutputFields(FormBuilderInterface $builder): void
+    {
+        $builder
             ->add('includeFilename', TextType::class, [
                 'required' => false,
                 'help' => 'Filename of the include file. Default: include/all${SHA1_HASH}.json',
@@ -144,6 +172,5 @@ class ConfigurationType extends AbstractType
                 'required' => false,
                 'help' => 'Write indented JSON files (JSON_PRETTY_PRINT).',
             ]);
-        $builder->get('config')->addModelTransformer(new JsonTextTransformer());
     }
 }
