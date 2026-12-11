@@ -76,6 +76,21 @@ class RepositoryFileControllerTest extends WebTestCase
         });
     }
 
+    public function testPathWithNulByteIsNotFound(): void
+    {
+        $client = self::createClient();
+        self::createUser('reader', false, 'right-password');
+
+        $this->withRepositoryFile(function (string $name) use ($client): void {
+            $client->request('GET', '/' . $name . '%00.txt', [], [], [
+                'PHP_AUTH_USER' => 'reader',
+                'PHP_AUTH_PW' => 'right-password',
+            ]);
+
+            $this->assertResponseStatusCodeSame(Response::HTTP_NOT_FOUND);
+        });
+    }
+
     /**
      * @return array<string, array{string}>
      */

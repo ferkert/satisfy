@@ -3,12 +3,12 @@
 namespace Ferkert\Tests\Composer\Satis\Command;
 
 use Composer\Satis\Console\Application;
-use Composer\Util\ErrorHandler;
 use Ferkert\Model\Configuration;
 use Ferkert\Persister\ConfigurationNormalizer;
 use Ferkert\Persister\ConfigurationSectionNormalizer;
 use Ferkert\Persister\FilePersister;
 use Ferkert\Persister\JsonPersister;
+use Ferkert\Tests\Traits\ComposerErrorHandlerTrait;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\vfsStreamFile;
@@ -30,6 +30,8 @@ use Symfony\Component\Serializer\Serializer;
 
 class BuildCommandTest extends KernelTestCase
 {
+    use ComposerErrorHandlerTrait;
+
     /** @var vfsStreamDirectory|null */
     protected $vfsRoot;
 
@@ -50,22 +52,6 @@ class BuildCommandTest extends KernelTestCase
         $this->vfsRoot = null;
         $this->restoreComposerErrorHandlers();
         parent::tearDown();
-    }
-
-    /**
-     * Satis registers Composer's error handler on every run and never removes it.
-     */
-    private function restoreComposerErrorHandlers(): void
-    {
-        while (true) {
-            $current = set_error_handler(null);
-            restore_error_handler();
-            // registered as [ErrorHandler::class, 'handle'], see ErrorHandler::register()
-            if (!is_array($current) || ErrorHandler::class !== $current[0]) {
-                return;
-            }
-            restore_error_handler();
-        }
     }
 
     public function testMissingConfigBuildMustFail(): void

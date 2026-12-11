@@ -15,6 +15,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 class GithubWebhookTest extends TestCase
 {
@@ -129,6 +130,69 @@ class GithubWebhookTest extends TestCase
         $this->assertInstanceOf(Repository::class, $added);
         $this->assertSame('git@github.com:Codertocat/Hello-World.git', $added->getUrl());
         $this->assertSame('git', $added->getType());
+    }
+
+    public function testRequestSignedWithTheSecretTriggersBuild(): void
+    {
+        $manager = $this->getManagerMock();
+        $manager
+            ->findByUrl(Argument::type('string'))
+            ->willReturn(new Repository('git@github.com:Codertocat/Hello-World.git'));
+        $dispatcher = $this->getDispatcherMock();
+        $dispatcher
+            ->dispatch(Argument::type(BuildEvent::class))
+            ->willReturnArgument(0)
+            ->shouldBeCalledTimes(1);
+
+        $content = (string) file_get_contents(__DIR__ . '/../fixtures/github-push.json');
+        $request = self::createRequest($content);
+        $request->headers->set('X-Hub-Signature-256', 'sha256=' . hash_hmac('sha256', $content, 'secret'));
+        $handler = new GithubWebhook($manager->reveal(), $dispatcher->reveal());
+        $handler->setSecret('secret');
+        $response = $handler->getResponse($request);
+
+        ob_start();
+        $response->sendContent();
+        $this->assertSame('OK', ob_get_clean());
+    }
+
+    #[DataProvider('invalidSignatureProvider')]
+    public function testRequestWithInvalidSignatureIsBadRequest(?string $signature): void
+    {
+        $manager = $this->getManagerMock();
+        $manager->findByUrl(Argument::any())->shouldNotBeCalled();
+
+        $content = (string) file_get_contents(__DIR__ . '/../fixtures/github-push.json');
+        $request = self::createRequest($content);
+        if (null !== $signature) {
+            $request->headers->set('X-Hub-Signature-256', $signature);
+        }
+        $handler = new GithubWebhook($manager->reveal(), $this->getDispatcherMock()->reveal());
+        $handler->setSecret('secret');
+
+        $this->expectException(BadRequestHttpException::class);
+        $handler->getResponse($request);
+    }
+
+    public static function invalidSignatureProvider(): \Generator
+    {
+        yield 'no signature' => [null];
+
+        yield 'signed with another secret' => ['sha256=' . hash_hmac('sha256', 'payload', 'other secret')];
+    }
+
+    public function testUnexpectedErrorIsServiceUnavailable(): void
+    {
+        $manager = $this->getManagerMock();
+        $manager
+            ->findByUrl(Argument::type('string'))
+            ->willThrow(new \RuntimeException('Satis file is empty.'));
+
+        $request = self::createRequest((string) file_get_contents(__DIR__ . '/../fixtures/github-push.json'));
+        $handler = new GithubWebhook($manager->reveal(), $this->getDispatcherMock()->reveal());
+
+        $this->expectException(ServiceUnavailableHttpException::class);
+        $handler->getResponse($request);
     }
 
     /**

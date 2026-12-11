@@ -52,6 +52,10 @@ class BitbucketWebhookTest extends KernelTestCase
         // valid content, unknown repository url
         $content = ['repository' => ['full_name' => 'test/test']];
         yield [self::createRequest($content)];
+
+        // valid content in "data", unknown repository url
+        $content = ['data' => ['repository' => ['full_name' => 'test/test']]];
+        yield [self::createRequest($content)];
     }
 
     public function testValidRequestMustTriggerBuild(): void

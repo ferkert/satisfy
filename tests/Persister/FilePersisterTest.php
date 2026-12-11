@@ -2,6 +2,7 @@
 
 namespace Ferkert\Tests\Persister;
 
+use Ferkert\Exception\MissingConfigException;
 use Ferkert\Model\Configuration;
 use Ferkert\Model\PackageConstraint;
 use Ferkert\Model\Repository;
@@ -11,8 +12,10 @@ use Ferkert\Persister\FilePersister;
 use Ferkert\Persister\JsonPersister;
 use Ferkert\Tests\Traits\SchemaValidatorTrait;
 use Ferkert\Tests\Traits\VfsTrait;
+use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamFile;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
 use Symfony\Component\PropertyInfo\Extractor\ReflectionExtractor;
@@ -153,5 +156,65 @@ class FilePersisterTest extends KernelTestCase
         $this->assertCount(2, $repositories);
         // the denormalizer keys the repositories by their ID
         $this->assertSame($repositories->current()->getId(), $repositories->key());
+    }
+
+    public function testLoadFailsForEmptyFile(): void
+    {
+        vfsStream::newFile('satis.json')->at($this->vfsRoot)->setContent(" \n");
+
+        $this->expectException(MissingConfigException::class);
+        $this->expectExceptionMessage('Satis file is empty');
+
+        $this->persister->load();
+    }
+
+    /**
+     * Symfony's error handler throws warnings as exceptions in debug mode, so does this test.
+     */
+    public function testLoadFailsForFileItCannotRead(): void
+    {
+        vfsStream::newFile('satis.json', 0000)->at($this->vfsRoot)->setContent('{}');
+        set_error_handler(static function (int $level, string $message): never {
+            throw new \ErrorException($message, 0, $level);
+        });
+
+        try {
+            $this->persister->load();
+            $this->fail('An unreadable file must not be loaded');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Unable to load the data from "vfs://root/satis.json"', $exception->getMessage());
+            $this->assertInstanceOf(\ErrorException::class, $exception->getPrevious());
+        } finally {
+            restore_error_handler();
+        }
+    }
+
+    public function testFlushFailsForFileThatIsNotWritable(): void
+    {
+        vfsStream::newFile('satis.json', 0444)->at($this->vfsRoot)->setContent('{}');
+
+        $this->assertFlushFails('File "vfs://root/satis.json" is not writable.');
+        $this->assertStringEqualsFile('vfs://root/satis.json', '{}');
+    }
+
+    public function testFlushFailsForNewFileInDirectoryThatIsNotWritable(): void
+    {
+        $this->vfsRoot->chmod(0555);
+
+        $this->assertFlushFails('Path "vfs://root" is not writable.');
+        $this->assertFalse($this->vfsRoot->hasChild('satis.json'));
+    }
+
+    private function assertFlushFails(string $reason): void
+    {
+        try {
+            $this->persister->flush('{"name": "test"}');
+            $this->fail('The data must not be persisted');
+        } catch (\RuntimeException $exception) {
+            $this->assertSame('Unable to persist the data to "vfs://root/satis.json"', $exception->getMessage());
+            $previous = $exception->getPrevious();
+            $this->assertInstanceOf(IOException::class, $previous);
+            $this->assertSame($reason, $previous->getMessage());
+        }
     }
 }

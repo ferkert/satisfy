@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
+use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 class AbstractWebhookTest extends TestCase
 {
@@ -34,6 +36,29 @@ class AbstractWebhookTest extends TestCase
 
         $this->assertEquals(500, $response->getStatusCode());
         $this->assertEquals('1', $response->getContent());
+    }
+
+    public function testInvalidArgumentIsBadRequest(): void
+    {
+        $webhook = $this->createWebhook(0, new \InvalidArgumentException('Invalid request data'));
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage('Invalid request data');
+        $webhook->getResponse(Request::create('/'));
+    }
+
+    public function testOtherErrorIsServiceUnavailableWithItsCode(): void
+    {
+        $error = new \RuntimeException('Cannot acquire lock', 23);
+        $webhook = $this->createWebhook(0, $error);
+
+        try {
+            $webhook->getResponse(Request::create('/'));
+            $this->fail('The error must not be ignored');
+        } catch (ServiceUnavailableHttpException $exception) {
+            $this->assertSame(23, $exception->getCode());
+            $this->assertSame($error, $exception->getPrevious());
+        }
     }
 
     #[DataProvider('tokenProvider')]
@@ -67,15 +92,24 @@ class AbstractWebhookTest extends TestCase
         yield 'numeric token' => ['1e3', '1000', false];
     }
 
-    public function createWebhook(int $status): AbstractWebhook
+    /**
+     * @param \Throwable|null $error Thrown when the webhook handles the repository
+     */
+    public function createWebhook(int $status, ?\Throwable $error = null): AbstractWebhook
     {
         $manager = $this->prophesize(Manager::class);
 
         $webhook = new class($manager->reveal(), new EventDispatcher()) extends AbstractWebhook {
             public ?int $status = null;
 
+            public ?\Throwable $error = null;
+
             public function handle(RepositoryInterface $repository): ?int
             {
+                if ($this->error instanceof \Throwable) {
+                    throw $this->error;
+                }
+
                 return $this->status;
             }
 
@@ -90,6 +124,7 @@ class AbstractWebhookTest extends TestCase
         };
 
         $webhook->status = $status;
+        $webhook->error = $error;
 
         return $webhook;
     }

@@ -92,6 +92,23 @@ class DevOpsWebhookTest extends TestCase
         self::assertEquals(Response::HTTP_BAD_REQUEST, $response->getStatusCode());
     }
 
+    public function testUnknownRepositoryIsBadRequest(): void
+    {
+        $manager = $this->getManagerMock();
+        $manager
+            ->findByUrl('#/path/to/repo/_git/satisfy$#')
+            ->willReturn(null)
+            ->shouldBeCalledTimes(1);
+        $dispatcher = $this->getDispatcherMock();
+        $dispatcher->dispatch(Argument::any())->shouldNotBeCalled();
+
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessage('Invalid Repository');
+        $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/devops-push.json'), self::SECRET);
+        $handler = new DevOpsWebhook($manager->reveal(), $dispatcher->reveal(), self::SECRET);
+        $handler->getResponse($request);
+    }
+
     public static function invalidRequestProvider(): \Generator
     {
         yield [self::createRequest([], '')];

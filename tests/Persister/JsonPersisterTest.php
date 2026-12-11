@@ -2,9 +2,12 @@
 
 namespace Ferkert\Tests\Persister;
 
+use Ferkert\Model\Configuration;
 use Ferkert\Persister\JsonPersister;
+use Ferkert\Persister\PersisterInterface;
 use Ferkert\Tests\Traits\VfsTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Serializer\SerializerInterface;
 
 /**
  * Loads and saves satis.json with the serializer of the application.
@@ -131,5 +134,18 @@ class JsonPersisterTest extends KernelTestCase
         $this->assertSame(['/private'], $saved['strip-hosts']);
         $this->assertSame(3, $saved['providers-history-size']);
         $this->assertSame('kept', $saved['_comment']);
+    }
+
+    public function testLoadFailsForEmptyContent(): void
+    {
+        $filePersister = $this->createStub(PersisterInterface::class);
+        $filePersister->method('load')->willReturn(" \n");
+        $serializer = $this->createStub(SerializerInterface::class);
+        $persister = new JsonPersister($filePersister, $serializer, Configuration::class);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Satis file is empty.');
+
+        $persister->load();
     }
 }
