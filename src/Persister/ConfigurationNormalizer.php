@@ -12,6 +12,11 @@ use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\SerializerAwareInterface;
 use Symfony\Component\Serializer\SerializerInterface;
 
+/**
+ * Converts the lists of satis.json: repositories, and packages as objects by package name. The
+ * static normalize methods are callbacks for the object normalizer, see
+ * ConfigurationSectionNormalizer.
+ */
 class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterface, SerializerAwareInterface
 {
     private ?SerializerInterface $serializer = null;
@@ -106,6 +111,8 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
     }
 
     /**
+     * @param array<string, string> $data Version constraints by package name
+     *
      * @return PackageConstraint[]
      */
     private function denormalizeRequire($data): array
@@ -119,7 +126,9 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
     }
 
     /**
-     * @return Repository[]
+     * @param array<array<string, string>> $data
+     *
+     * @return array<string, Repository>
      */
     private function denormalizeRepositories($data): array
     {
@@ -135,6 +144,11 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         return $list;
     }
 
+    /**
+     * @param array<string, string> $data Stabilities by package name
+     *
+     * @return PackageStability[]
+     */
     private function denormalizePackageStability($data): array
     {
         $list = [];
@@ -145,6 +159,11 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         return $list;
     }
 
+    /**
+     * @param array<string, bool|string> $data Replacement packages, or true, by package name
+     *
+     * @return Abandoned[]
+     */
     private function denormalizeAbandoned($data): array
     {
         $list = [];
@@ -156,5 +175,78 @@ class ConfigurationNormalizer implements NormalizerInterface, DenormalizerInterf
         }
 
         return $list;
+    }
+
+    /**
+     * @param \ArrayIterator<string, RepositoryInterface>|null $repositories
+     *
+     * @return RepositoryInterface[]
+     */
+    public static function normalizeRepositories($repositories): array
+    {
+        if ($repositories instanceof \ArrayIterator) {
+            return array_values($repositories->getArrayCopy());
+        }
+
+        return [];
+    }
+
+    /**
+     * @param PackageConstraint[]|null $constraints
+     *
+     * @return string[]|null
+     */
+    public static function normalizeRequire($constraints): ?array
+    {
+        if (empty($constraints)) {
+            return null;
+        }
+        $require = [];
+        foreach ($constraints as $constraint) {
+            $require[$constraint->getPackage()] = $constraint->getConstraint();
+        }
+
+        return $require;
+    }
+
+    /**
+     * @param Abandoned[]|null $abandoned
+     *
+     * @return array<string, bool|string>|null
+     */
+    public static function normalizeAbandoned($abandoned): ?array
+    {
+        if (empty($abandoned)) {
+            return null;
+        }
+        $list = [];
+        foreach ($abandoned as $package) {
+            $replacement = $package->getReplacement();
+            if (empty($replacement)) {
+                $replacement = true;
+            }
+            $list[$package->getPackage()] = $replacement;
+        }
+
+        return $list;
+    }
+
+    /**
+     * @param PackageStability[] $list
+     *
+     * @return array<string, string>|null
+     */
+    public static function normalizePackageStability(array $list): ?array
+    {
+        if ([] === $list) {
+            return null;
+        }
+
+        $data = [];
+        foreach ($list as $item) {
+            $data[$item->getPackage()] = $item->getStability();
+        }
+
+        return $data;
     }
 }

@@ -32,6 +32,8 @@ class Manager
 
     /**
      * Find repositories
+     *
+     * @return \ArrayIterator<string, RepositoryInterface>
      */
     public function getRepositories(): \ArrayIterator
     {
@@ -170,7 +172,7 @@ class Manager
             $this->configuration = new Configuration();
             // Only new configurations get Satisfy's package page: an existing satis.json without
             // "twig-template" keeps the Satis default, and clearing the field must stay possible.
-            $this->configuration->setTwigTemplate(Configuration::DEFAULT_TWIG_TEMPLATE);
+            $this->configuration->getOutputOptions()->setTwigTemplate(Configuration::DEFAULT_TWIG_TEMPLATE);
         }
 
         return $this->configuration;

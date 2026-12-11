@@ -55,6 +55,9 @@ class ManagerConfigValidatorTest extends TestCase
         $this->assertJsonFileEqualsJsonFile($configFilename, $this->config->url());
     }
 
+    /**
+     * @return list<array{string}>
+     */
     public static function configFileProvider(): array
     {
         return [

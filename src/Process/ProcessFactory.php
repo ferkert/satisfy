@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Ferkert\Process;
 
-use PHPMD\Attribute\SuppressWarnings;
-use PHPMD\Rule\Controversial\Superglobals;
 use Symfony\Component\Process\Process;
 
 class ProcessFactory
@@ -19,6 +17,9 @@ class ProcessFactory
         return $this->rootPath;
     }
 
+    /**
+     * @param string[] $command The executable, relative to the root path, and its arguments
+     */
     public function create(array $command, ?int $timeout = null): Process
     {
         $exec = reset($command);
@@ -28,34 +29,17 @@ class ProcessFactory
     }
 
     /**
-     * The environment of the current process, including the variables from the .env files.
+     * The variables that the process gets in addition to the environment of the current process.
+     * Symfony Process passes that environment on, including the variables from the .env files.
+     * The composer home is the resolved COMPOSER_HOME variable (see config/services.yaml).
+     *
+     * @return array<string, string>
      */
-    #[SuppressWarnings(Superglobals::class)]
     protected function getEnv(): array
     {
-        $env = [];
-
-        foreach ($_SERVER as $k => $v) {
-            if (!is_string($v)) {
-                continue;
-            }
-            $v = getenv($k);
-            if (false !== $v) {
-                $env[$k] = $v;
-            }
-        }
-
-        foreach ($_ENV as $k => $v) {
-            if (is_string($v)) {
-                $env[$k] = $v;
-            }
-        }
-
-        if (empty($env['COMPOSER_HOME'])) {
-            $env['COMPOSER_HOME'] = $this->composerHome;
-        }
-        $env['COMPOSER_NO_INTERACTION'] = 1;
-
-        return $env;
+        return [
+            'COMPOSER_HOME' => $this->composerHome,
+            'COMPOSER_NO_INTERACTION' => '1',
+        ];
     }
 }

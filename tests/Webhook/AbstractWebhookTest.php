@@ -72,7 +72,7 @@ class AbstractWebhookTest extends TestCase
         $manager = $this->prophesize(Manager::class);
 
         $webhook = new class($manager->reveal(), new EventDispatcher()) extends AbstractWebhook {
-            public $status;
+            public ?int $status = null;
 
             public function handle(RepositoryInterface $repository): ?int
             {

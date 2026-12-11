@@ -20,6 +20,8 @@ return (new PhpCsFixer\Config('satis'))
         'array_syntax' => ['syntax' => 'short'],
         'concat_space' => false,
         'cast_spaces' => false,
+        // long implements lists have to be wrapped to fit the line length of phpcs.xml.dist
+        'class_definition' => ['single_line' => false],
         'no_unused_imports' => false,
         'no_useless_else' => true,
         'no_useless_return' => true,

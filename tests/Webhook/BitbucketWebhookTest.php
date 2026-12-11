@@ -100,7 +100,10 @@ class BitbucketWebhookTest extends KernelTestCase
         $this->assertEquals(0, $response->getContent());
     }
 
-    protected static function createRequest($content, string $ipAddress = '127.0.0.1'): Request
+    /**
+     * @param mixed[]|string $content The payload, or the body of the request
+     */
+    protected static function createRequest(array|string $content, string $ipAddress = '127.0.0.1'): Request
     {
         return Request::create('', 'GET', [], [], [], ['REMOTE_ADDR' => $ipAddress], json_encode($content));
     }

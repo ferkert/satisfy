@@ -16,6 +16,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Repository form type
  *
  * @author Ludovic Fleury <ludo.fleury@gmail.com>
+ *
+ * @extends AbstractType<Repository>
  */
 class RepositoryType extends AbstractType
 {

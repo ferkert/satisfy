@@ -6,6 +6,7 @@ use Composer\Satis\Console\Application;
 use Composer\Util\ErrorHandler;
 use Ferkert\Model\Configuration;
 use Ferkert\Persister\ConfigurationNormalizer;
+use Ferkert\Persister\ConfigurationSectionNormalizer;
 use Ferkert\Persister\FilePersister;
 use Ferkert\Persister\JsonPersister;
 use org\bovigo\vfs\vfsStream;
@@ -114,6 +115,7 @@ class BuildCommandTest extends KernelTestCase
         $classMetadataFactory = new ClassMetadataFactory(new AttributeLoader());
         $serializer = new Serializer(
             [
+                new ConfigurationSectionNormalizer(),
                 new ConfigurationNormalizer(),
                 new ObjectNormalizer(
                     classMetadataFactory: new ClassMetadataFactory(new AttributeLoader()),

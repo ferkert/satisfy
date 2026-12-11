@@ -4,10 +4,6 @@ namespace Ferkert\Webhook;
 
 use Ferkert\Model\Repository;
 use Ferkert\Model\RepositoryInterface;
-use Ferkert\Service\Manager;
-use PHPMD\Attribute\SuppressWarnings;
-use PHPMD\Rule\CleanCode\BooleanArgumentFlag;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 
 class GitlabWebhook extends AbstractWebhook
@@ -16,34 +12,50 @@ class GitlabWebhook extends AbstractWebhook
     private const string BODY_HTTP_URL_KEY = 'git_http_url';
     private const string BODY_SSH_URL_KEY = 'git_ssh_url';
 
-    /** @var bool */
-    protected $autoAdd = false;
+    protected bool $autoAdd = false;
 
-    /** @var string */
-    protected $autoAddType = '';
-
-    /** @var array */
-    protected $urlCheckOrder = [self::BODY_HTTP_URL_KEY, self::BODY_SSH_URL_KEY];
+    protected string $autoAddType = 'git';
 
     /**
-     * The flags are the gitlab.* parameters of the service configuration.
+     * Payload fields compared with the repository URLs in satis.json, in this order. The first
+     * one found is the URL of an auto-added repository.
+     *
+     * @var string[]
      */
-    #[SuppressWarnings(BooleanArgumentFlag::class)]
-    public function __construct(
-        Manager $manager,
-        EventDispatcherInterface $dispatcher,
-        ?string $secret = null,
-        ?bool $autoAdd = false,
-        ?string $autoAddType = 'git',
-        ?bool $preferSshUrlType = false,
-    ) {
-        parent::__construct($manager, $dispatcher);
-        $this->secret = $secret;
+    protected array $urlCheckOrder = [self::BODY_HTTP_URL_KEY, self::BODY_SSH_URL_KEY];
+
+    /**
+     * @return $this
+     */
+    public function setAutoAdd(bool $autoAdd): self
+    {
         $this->autoAdd = $autoAdd;
+
+        return $this;
+    }
+
+    /**
+     * @return $this
+     */
+    public function setAutoAddType(string $autoAddType): self
+    {
         $this->autoAddType = $autoAddType;
-        if ($preferSshUrlType) {
-            $this->urlCheckOrder = [self::BODY_SSH_URL_KEY, self::BODY_HTTP_URL_KEY];
-        }
+
+        return $this;
+    }
+
+    /**
+     * Compares the SSH URL of the payload before the HTTP URL.
+     *
+     * @return $this
+     */
+    public function setPreferSshUrlType(bool $preferSshUrlType): self
+    {
+        $this->urlCheckOrder = $preferSshUrlType
+            ? [self::BODY_SSH_URL_KEY, self::BODY_HTTP_URL_KEY]
+            : [self::BODY_HTTP_URL_KEY, self::BODY_SSH_URL_KEY];
+
+        return $this;
     }
 
     protected function getRepository(Request $request): RepositoryInterface

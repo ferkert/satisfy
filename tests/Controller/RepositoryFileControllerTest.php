@@ -76,6 +76,9 @@ class RepositoryFileControllerTest extends WebTestCase
         });
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
     public static function traversalPaths(): array
     {
         return [

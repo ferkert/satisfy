@@ -2,8 +2,6 @@
 
 namespace Ferkert\Security;
 
-use PHPMD\Attribute\SuppressWarnings;
-use PHPMD\Rule\CleanCode\BooleanArgumentFlag;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -24,11 +22,10 @@ final readonly class User implements UserInterface, PasswordAuthenticatedUserInt
     /**
      * @param bool $admin The admin flag of the account in users.json
      */
-    #[SuppressWarnings(BooleanArgumentFlag::class)]
     public function __construct(
         private string $username,
         private string $password,
-        private bool $admin = false,
+        private bool $admin,
     ) {
     }
 

@@ -2,24 +2,18 @@
 
 namespace Ferkert\Model;
 
-use PHPMD\Attribute\SuppressWarnings;
-use PHPMD\Rule\Design\ExcessiveClassComplexity;
-use PHPMD\Rule\Design\TooManyFields;
-use PHPMD\Rule\ExcessivePublicCount;
+use Symfony\Component\Serializer\Attribute\Ignore;
 use Symfony\Component\Serializer\Attribute\SerializedName;
-use Webmozart\Assert\Assert;
 
 /**
  * Configuration class
  *
- * Represent a satis configuration file. It has a field with accessors for every option of
- * satis.json, hence its size.
+ * Represent a satis configuration file. The options that select the packages and the options
+ * for the output are in their own objects; satis.json has them at the top level, see
+ * ConfigurationNormalizer.
  *
  * @author Ludovic Fleury <ludo.fleury@gmail.com>
  */
-#[SuppressWarnings(TooManyFields::class)]
-#[SuppressWarnings(ExcessivePublicCount::class)]
-#[SuppressWarnings(ExcessiveClassComplexity::class)]
 class Configuration
 {
     /**
@@ -37,83 +31,26 @@ class Configuration
 
     private string $homepage = 'http://localhost';
 
-    #[SerializedName('output-html')]
-    private bool $outputHtml = true;
-
     /**
-     * @var RepositoryInterface[]|\ArrayIterator
+     * @var \ArrayIterator<string, RepositoryInterface>
      */
     private \ArrayIterator $repositories;
 
-    /**
-     * @var PackageConstraint[]
-     */
-    #[SerializedName('require')]
-    private ?array $require = null;
+    #[Ignore]
+    private PackageSelection $packageSelection;
 
-    #[SerializedName('require-all')]
-    private bool $requireAll = false;
-
-    #[SerializedName('require-dependencies')]
-    private bool $requireDependencies = false;
-
-    #[SerializedName('require-dev-dependencies')]
-    private bool $requireDevDependencies = false;
-
-    #[SerializedName('require-dependency-filter')]
-    private bool $requireDependencyFilter = true;
-
-    /**
-     * @var string[]|null
-     */
-    #[SerializedName('strip-hosts')]
-    private ?array $stripHosts = null;
-
-    #[SerializedName('include-filename')]
-    private ?string $includeFilename = null;
+    #[Ignore]
+    private OutputOptions $outputOptions;
 
     private ?Archive $archive = null;
-
-    #[SerializedName('minimum-stability')]
-    private ?string $minimumStability = 'dev';
-
-    /**
-     * @var PackageStability[]
-     */
-    #[SerializedName('minimum-stability-per-package')]
-    private array $minimumStabilityPerPackage = [];
-
-    private bool $providers = false;
-
-    #[SerializedName('providers-history-size')]
-    private ?int $providersHistorySize = null;
-
-    #[SerializedName('twig-template')]
-    private ?string $twigTemplate = null;
-
-    /**
-     * @var Abandoned[]
-     */
-    private array $abandoned = [];
-
-    /**
-     * @var PackageConstraint[]
-     */
-    private array $blacklist = [];
 
     /**
      * @var mixed[]|null
      */
     private $config;
 
-    #[SerializedName('notify-batch')]
-    private ?string $notifyBatch = null;
-
     #[SerializedName('_comment')]
     private ?string $comment = null;
-
-    #[SerializedName('pretty-print')]
-    private bool $prettyPrint = true;
 
     /**
      * Configuration constructor.
@@ -121,6 +58,8 @@ class Configuration
     public function __construct()
     {
         $this->repositories = new \ArrayIterator();
+        $this->packageSelection = new PackageSelection();
+        $this->outputOptions = new OutputOptions();
     }
 
     /**
@@ -168,75 +107,8 @@ class Configuration
         return self::OUTPUT_DIR;
     }
 
-    public function isOutputHtml(): bool
-    {
-        return $this->outputHtml;
-    }
-
-    public function setOutputHtml(bool $outputHtml): void
-    {
-        $this->outputHtml = $outputHtml;
-    }
-
-    public function isRequireAll(): bool
-    {
-        return $this->requireAll;
-    }
-
-    public function setRequireAll(bool $requireAll): void
-    {
-        $this->requireAll = $requireAll;
-    }
-
-    public function isRequireDependencies(): bool
-    {
-        return $this->requireDependencies;
-    }
-
-    public function setRequireDependencies(bool $requireDependencies): void
-    {
-        $this->requireDependencies = $requireDependencies;
-    }
-
-    public function isRequireDevDependencies(): bool
-    {
-        return $this->requireDevDependencies;
-    }
-
-    public function setRequireDevDependencies(bool $requireDevDependencies): void
-    {
-        $this->requireDevDependencies = $requireDevDependencies;
-    }
-
-    public function isRequireDependencyFilter(): bool
-    {
-        return $this->requireDependencyFilter;
-    }
-
-    public function setRequireDependencyFilter(bool $requireDependencyFilter): self
-    {
-        $this->requireDependencyFilter = $requireDependencyFilter;
-
-        return $this;
-    }
-
-    public function getIncludeFilename(): ?string
-    {
-        return $this->includeFilename;
-    }
-
-    public function setIncludeFilename(?string $includeFilename = null): self
-    {
-        if (empty($includeFilename)) {
-            $includeFilename = null;
-        }
-        $this->includeFilename = $includeFilename;
-
-        return $this;
-    }
-
     /**
-     * @return \ArrayIterator&iterable<RepositoryInterface>
+     * @return \ArrayIterator<string, RepositoryInterface>
      */
     public function getRepositories(): \ArrayIterator
     {
@@ -244,7 +116,7 @@ class Configuration
     }
 
     /**
-     * @param \ArrayIterator|array|RepositoryInterface[] $repositories
+     * @param \ArrayIterator<string, RepositoryInterface>|array<string, RepositoryInterface> $repositories
      *
      * @return $this
      */
@@ -258,25 +130,24 @@ class Configuration
         return $this;
     }
 
-    /**
-     * @return PackageConstraint[]|null
-     */
-    public function getRequire(): ?array
+    public function getPackageSelection(): PackageSelection
     {
-        return $this->require;
+        return $this->packageSelection;
     }
 
-    /**
-     * @param PackageConstraint[] $require
-     *
-     * @return $this
-     */
-    public function setRequire(array $require): self
+    public function setPackageSelection(PackageSelection $packageSelection): void
     {
-        Assert::allIsInstanceOf($require, PackageConstraint::class);
-        $this->require = $require;
+        $this->packageSelection = $packageSelection;
+    }
 
-        return $this;
+    public function getOutputOptions(): OutputOptions
+    {
+        return $this->outputOptions;
+    }
+
+    public function setOutputOptions(OutputOptions $outputOptions): void
+    {
+        $this->outputOptions = $outputOptions;
     }
 
     public function setArchive(?Archive $archive = null): void
@@ -289,64 +160,17 @@ class Configuration
         return $this->archive;
     }
 
-    public function getMinimumStability(): ?string
-    {
-        return $this->minimumStability;
-    }
-
-    public function setMinimumStability(?string $minimumStability): void
-    {
-        $this->minimumStability = $minimumStability;
-    }
-
     /**
-     * @return PackageStability[]
+     * @return mixed[]|null
      */
-    public function getMinimumStabilityPerPackage(): array
-    {
-        return $this->minimumStabilityPerPackage;
-    }
-
-    /**
-     * @param PackageStability[] $minimumStabilityPerPackage
-     */
-    public function setMinimumStabilityPerPackage(array $minimumStabilityPerPackage): void
-    {
-        $this->minimumStabilityPerPackage = $minimumStabilityPerPackage;
-    }
-
-    public function addMinimumStabilityPerPackage(string $package, string $stability): void
-    {
-        $this->minimumStabilityPerPackage[] = new PackageStability($package, $stability);
-    }
-
-    public function isProviders(): bool
-    {
-        return $this->providers;
-    }
-
-    public function setProviders(bool $providers): self
-    {
-        $this->providers = $providers;
-
-        return $this;
-    }
-
-    public function getTwigTemplate(): ?string
-    {
-        return $this->twigTemplate;
-    }
-
-    public function setTwigTemplate(?string $twigTemplate = null): void
-    {
-        $this->twigTemplate = $twigTemplate;
-    }
-
     public function getConfig(): ?array
     {
         return $this->config;
     }
 
+    /**
+     * @param mixed[]|string|null $config The options, or the options as JSON
+     */
     public function setConfig($config): void
     {
         if (empty($config)) {
@@ -356,80 +180,6 @@ class Configuration
         }
 
         $this->config = is_string($config) ? json_decode($config, true) : $config;
-    }
-
-    public function getNotifyBatch(): ?string
-    {
-        return $this->notifyBatch;
-    }
-
-    public function setNotifyBatch(?string $notifyBatch = null): void
-    {
-        $this->notifyBatch = $notifyBatch;
-    }
-
-    public function isPrettyPrint(): bool
-    {
-        return $this->prettyPrint;
-    }
-
-    public function setPrettyPrint(bool $prettyPrint): self
-    {
-        $this->prettyPrint = $prettyPrint;
-
-        return $this;
-    }
-
-    /**
-     * @return string[]|null
-     */
-    public function getStripHosts(): ?array
-    {
-        return $this->stripHosts;
-    }
-
-    /**
-     * @param string[] $stripHosts
-     */
-    public function setStripHosts(?array $stripHosts): void
-    {
-        $this->stripHosts = $stripHosts;
-    }
-
-    public function getProvidersHistorySize(): ?int
-    {
-        return $this->providersHistorySize;
-    }
-
-    public function setProvidersHistorySize(?int $providersHistorySize): void
-    {
-        $this->providersHistorySize = $providersHistorySize;
-    }
-
-    /**
-     * @return Abandoned[]|null
-     */
-    public function getAbandoned(): ?array
-    {
-        return $this->abandoned;
-    }
-
-    /**
-     * @param Abandoned[]|null $abandoned
-     */
-    public function setAbandoned(?array $abandoned): void
-    {
-        $this->abandoned = $abandoned;
-    }
-
-    public function getBlacklist(): ?array
-    {
-        return $this->blacklist;
-    }
-
-    public function setBlacklist(?array $blacklist): void
-    {
-        $this->blacklist = $blacklist;
     }
 
     public function getComment(): ?string

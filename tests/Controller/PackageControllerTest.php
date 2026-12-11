@@ -146,6 +146,9 @@ class PackageControllerTest extends WebTestCase
         $this->assertSame($expected, $this->getCurrentVersion($crawler));
     }
 
+    /**
+     * @return array<string, array{string[], string}>
+     */
     public static function defaultVersions(): array
     {
         return [
@@ -255,6 +258,9 @@ class PackageControllerTest extends WebTestCase
         $client->request('GET', str_replace('%vendor%', $this->vendor, $path));
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
     public static function dotSegmentPaths(): array
     {
         return [
@@ -263,6 +269,9 @@ class PackageControllerTest extends WebTestCase
         ];
     }
 
+    /**
+     * @return array<string, array{string}>
+     */
     public static function invalidPaths(): array
     {
         return [

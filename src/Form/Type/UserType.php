@@ -20,6 +20,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  *
  * The username can only be set when adding a user, it is the login for Composer. When editing,
  * an empty password keeps the current one.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 class UserType extends AbstractType
 {

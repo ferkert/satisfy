@@ -21,7 +21,7 @@ class ProcessResponse extends StreamedResponse
         return new self($callback, self::HTTP_OK, ['Content-Type' => 'text/event-stream']);
     }
 
-    protected static function outputLine(string $line)
+    protected static function outputLine(string $line): void
     {
         echo 'data: ', $line, PHP_EOL, PHP_EOL;
     }

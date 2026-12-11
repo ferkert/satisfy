@@ -82,6 +82,9 @@ class UserControllerTest extends WebTestCase
         $this->assertNotSame(Response::HTTP_UNAUTHORIZED, $client->getResponse()->getStatusCode());
     }
 
+    /**
+     * @return array<string, array{bool}>
+     */
     public static function adminRoles(): array
     {
         return [
@@ -132,6 +135,9 @@ class UserControllerTest extends WebTestCase
         $this->assertSame(['admin'], array_keys(self::getContainer()->get(UserStore::class)->all()));
     }
 
+    /**
+     * @return array<string, array{array<string, string>, string, string}>
+     */
     public static function invalidUsers(): array
     {
         return [
@@ -368,6 +374,9 @@ class UserControllerTest extends WebTestCase
         $this->assertEquals($user, $this->findUser('dave'));
     }
 
+    /**
+     * @return array<string, array{array<string, mixed>}>
+     */
     public static function invalidDeleteRequests(): array
     {
         return [
@@ -388,6 +397,9 @@ class UserControllerTest extends WebTestCase
         $client->request($method, $path);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
     public static function unknownUserPaths(): array
     {
         return [

@@ -5,8 +5,8 @@ namespace Ferkert\Tests\Persister;
 use Ferkert\Model\Configuration;
 use Ferkert\Model\PackageConstraint;
 use Ferkert\Model\Repository;
-use Ferkert\Model\RepositoryInterface;
 use Ferkert\Persister\ConfigurationNormalizer;
+use Ferkert\Persister\ConfigurationSectionNormalizer;
 use Ferkert\Persister\FilePersister;
 use Ferkert\Persister\JsonPersister;
 use Ferkert\Tests\Traits\SchemaValidatorTrait;
@@ -91,6 +91,7 @@ class FilePersisterTest extends KernelTestCase
         $classMetadataFactory = new ClassMetadataFactory(new AttributeLoader());
         $serializer = new Serializer(
             [
+                new ConfigurationSectionNormalizer(),
                 new ConfigurationNormalizer(),
                 new ObjectNormalizer(
                     classMetadataFactory: new ClassMetadataFactory(new AttributeLoader()),
@@ -114,15 +115,15 @@ class FilePersisterTest extends KernelTestCase
         $config = $persister->load();
 
         // validate config
-        $require = $config->getRequire();
+        $require = $config->getPackageSelection()->getRequire();
         $this->assertIsArray($require);
         $this->assertCount(1, $require);
 
         $repositories = $config->getRepositories();
         $this->assertCount(1, $repositories);
-        $this->assertIsString($repositories->key());
-        $this->assertInstanceOf(RepositoryInterface::class, $repositories->current());
-        $stability = $config->getMinimumStabilityPerPackage();
+        // the denormalizer keys the repositories by their ID
+        $this->assertSame($repositories->current()->getId(), $repositories->key());
+        $stability = $config->getPackageSelection()->getMinimumStabilityPerPackage();
         self::assertArrayHasKey(0, $stability);
 
         // append additional repo
@@ -132,25 +133,25 @@ class FilePersisterTest extends KernelTestCase
         // change existing, append additional require
         $constraint = reset($require);
         $constraint->setConstraint('^2.0');
-        $config->setRequire([
+        $config->getPackageSelection()->setRequire([
             $constraint,
             new PackageConstraint('psr/log', '^1.0'),
         ]);
 
         // add required specific package stability
-        $config->addMinimumStabilityPerPackage('phpunit/phpunit', 'alpha');
+        $config->getPackageSelection()->addMinimumStabilityPerPackage('phpunit/phpunit', 'alpha');
 
         $persister->flush($config);
 
         $config = $persister->load();
 
-        $require = $config->getRequire();
+        $require = $config->getPackageSelection()->getRequire();
         $this->assertIsArray($require);
         $this->assertCount(2, $require);
 
         $repositories = $config->getRepositories();
         $this->assertCount(2, $repositories);
-        $this->assertIsString($repositories->key());
-        $this->assertInstanceOf(RepositoryInterface::class, $repositories->current());
+        // the denormalizer keys the repositories by their ID
+        $this->assertSame($repositories->current()->getId(), $repositories->key());
     }
 }

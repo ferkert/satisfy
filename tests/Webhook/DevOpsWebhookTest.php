@@ -101,7 +101,10 @@ class DevOpsWebhookTest extends TestCase
         yield [self::createRequest(['resource' => ['repository' => ['url' => '']]])];
     }
 
-    protected static function createRequest($content, ?string $token = null): Request
+    /**
+     * @param mixed[]|string $content The payload, or the body of the request
+     */
+    protected static function createRequest(array|string $content, ?string $token = null): Request
     {
         if (!is_string($content)) {
             $content = json_encode($content);
@@ -114,11 +117,17 @@ class DevOpsWebhookTest extends TestCase
         return $request;
     }
 
+    /**
+     * @return ObjectProphecy<Manager>
+     */
     protected function getManagerMock(): ObjectProphecy
     {
         return $this->prophesize(Manager::class);
     }
 
+    /**
+     * @return ObjectProphecy<EventDispatcher>
+     */
     protected function getDispatcherMock(): ObjectProphecy
     {
         return $this->prophesize(EventDispatcher::class);

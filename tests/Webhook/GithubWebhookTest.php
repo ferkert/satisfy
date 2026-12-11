@@ -131,7 +131,10 @@ class GithubWebhookTest extends TestCase
         $this->assertSame('git', $added->getType());
     }
 
-    protected static function createRequest($content, string $event = 'push'): Request
+    /**
+     * @param mixed[]|string $content The payload, or the body of the request
+     */
+    protected static function createRequest(array|string $content, string $event = 'push'): Request
     {
         if (!is_string($content)) {
             $content = json_encode($content);
@@ -142,11 +145,17 @@ class GithubWebhookTest extends TestCase
         return $request;
     }
 
+    /**
+     * @return ObjectProphecy<Manager>
+     */
     protected function getManagerMock(): ObjectProphecy
     {
         return $this->prophesize(Manager::class);
     }
 
+    /**
+     * @return ObjectProphecy<EventDispatcher>
+     */
     protected function getDispatcherMock(): ObjectProphecy
     {
         return $this->prophesize(EventDispatcher::class);

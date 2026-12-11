@@ -55,6 +55,8 @@ class LockProcessor
     }
 
     /**
+     * @param \stdClass[] $packages The packages of a composer.lock file
+     *
      * @return Repository[]
      */
     protected function getRepositories(array $packages): array

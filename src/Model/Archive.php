@@ -23,8 +23,14 @@ class Archive
     #[SerializedName('skip-dev')]
     private bool $skipDev = false;
 
+    /**
+     * @var string[]
+     */
     private array $whitelist = [];
 
+    /**
+     * @var string[]
+     */
     private array $blacklist = [];
 
     #[SerializedName('prefix-url')]
@@ -80,21 +86,33 @@ class Archive
         $this->skipDev = $skipDev;
     }
 
+    /**
+     * @return string[]
+     */
     public function getWhitelist(): array
     {
         return $this->whitelist;
     }
 
+    /**
+     * @param string[] $whitelist
+     */
     public function setWhitelist(array $whitelist): void
     {
         $this->whitelist = $whitelist;
     }
 
+    /**
+     * @return string[]
+     */
     public function getBlacklist(): array
     {
         return $this->blacklist;
     }
 
+    /**
+     * @param string[] $blacklist
+     */
     public function setBlacklist(array $blacklist): void
     {
         $this->blacklist = $blacklist;

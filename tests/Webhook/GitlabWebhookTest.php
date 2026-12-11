@@ -89,7 +89,7 @@ class GitlabWebhookTest extends TestCase
             'push',
             'gitlab-secret'
         );
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), 'gitlab-secret');
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())->setSecret('gitlab-secret');
         $response = $handler->getResponse($request);
 
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
@@ -120,7 +120,7 @@ class GitlabWebhookTest extends TestCase
             ->shouldBeCalledTimes(1);
 
         $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/gitlab-push-nonexistant.json'));
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())->setAutoAdd(true);
         $response = $handler->getResponse($request);
 
         $this->assertEquals(Response::HTTP_OK, $response->getStatusCode());
@@ -206,7 +206,7 @@ class GitlabWebhookTest extends TestCase
 
                 return $event;
             });
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())->setAutoAdd(true);
         $response = $handler->getResponse($request);
         self::assertEquals(Response::HTTP_OK, $response->getStatusCode());
     }
@@ -239,7 +239,9 @@ class GitlabWebhookTest extends TestCase
             ->dispatch(Argument::type(BuildEvent::class))
             ->willReturnArgument(0);
 
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', true);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())
+            ->setAutoAdd(true)
+            ->setPreferSshUrlType(true);
         $handler->getResponse($request);
     }
 
@@ -266,7 +268,9 @@ class GitlabWebhookTest extends TestCase
             ->dispatch(Argument::type(BuildEvent::class))
             ->willReturnArgument(0);
 
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', true);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())
+            ->setAutoAdd(true)
+            ->setPreferSshUrlType(true);
         $handler->getResponse($request);
     }
 
@@ -298,7 +302,9 @@ class GitlabWebhookTest extends TestCase
             ->dispatch(Argument::type(BuildEvent::class))
             ->willReturnArgument(0);
 
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', false);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())
+            ->setAutoAdd(true)
+            ->setPreferSshUrlType(false);
         $handler->getResponse($request);
     }
 
@@ -326,12 +332,20 @@ class GitlabWebhookTest extends TestCase
             ->dispatch(Argument::type(BuildEvent::class))
             ->willReturnArgument(0);
 
-        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal(), null, true, 'git', false);
+        $handler = new GitlabWebhook($manager->reveal(), $dispatcher->reveal())
+            ->setAutoAdd(true)
+            ->setPreferSshUrlType(false);
         $handler->getResponse($request);
     }
 
-    protected static function createRequest($content, string $event = 'push', ?string $token = null): Request
-    {
+    /**
+     * @param mixed[]|string $content The payload, or the body of the request
+     */
+    protected static function createRequest(
+        array|string $content,
+        string $event = 'push',
+        ?string $token = null,
+    ): Request {
         if (!is_string($content)) {
             $content = json_encode($content);
         }
@@ -344,11 +358,17 @@ class GitlabWebhookTest extends TestCase
         return $request;
     }
 
+    /**
+     * @return ObjectProphecy<Manager>
+     */
     protected function getManagerMock(): ObjectProphecy
     {
         return $this->prophesize(Manager::class);
     }
 
+    /**
+     * @return ObjectProphecy<EventDispatcher>
+     */
     protected function getDispatcherMock(): ObjectProphecy
     {
         return $this->prophesize(EventDispatcher::class);

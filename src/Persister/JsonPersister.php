@@ -2,10 +2,7 @@
 
 namespace Ferkert\Persister;
 
-use Ferkert\Model\Abandoned;
 use Ferkert\Model\Configuration;
-use Ferkert\Model\PackageConstraint;
-use Ferkert\Model\PackageStability;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Serializer\SerializerAwareTrait;
@@ -15,11 +12,16 @@ use Symfony\Component\Serializer\SerializerInterface;
  * Json definition file persister
  *
  * @author Ludovic Fleury <ludo.fleury@gmail.com>
+ *
+ * @implements PersisterInterface<Configuration>
  */
 class JsonPersister implements PersisterInterface
 {
     use SerializerAwareTrait;
 
+    /**
+     * @param PersisterInterface<string> $persister
+     */
     public function __construct(
         private PersisterInterface $persister,
         SerializerInterface $serializer,
@@ -38,87 +40,15 @@ class JsonPersister implements PersisterInterface
         return $this->serializer->deserialize($jsonString, $this->satisClass, 'json');
     }
 
+    /**
+     * @param Configuration $object
+     */
     public function flush($object): void
     {
         $jsonString = $this->serializer->serialize($object, 'json', [
             AbstractObjectNormalizer::SKIP_NULL_VALUES => true,
-            AbstractObjectNormalizer::CALLBACKS => [
-                'repositories' => $this->normalizeRepositories(...),
-                'require' => $this->normalizeRequire(...),
-                'blacklist' => $this->normalizeRequire(...),
-                'abandoned' => $this->normalizeAbandoned(...),
-                'minimumStabilityPerPackage' => $this->normalizePackageStability(...),
-            ],
             JsonEncode::OPTIONS => JSON_PRETTY_PRINT,
         ]);
         $this->persister->flush($jsonString);
-    }
-
-    public function normalizeRepositories($repositories): array
-    {
-        if ($repositories instanceof \ArrayIterator) {
-            return array_values($repositories->getArrayCopy());
-        }
-
-        return [];
-    }
-
-    /**
-     * @param PackageConstraint[]|null $constraints
-     *
-     * @return string[]|null
-     */
-    public function normalizeRequire($constraints): ?array
-    {
-        if (empty($constraints)) {
-            return null;
-        }
-        $require = [];
-        foreach ($constraints as $constraint) {
-            $require[$constraint->getPackage()] = $constraint->getConstraint();
-        }
-
-        return $require;
-    }
-
-    /**
-     * @param Abandoned[]|null $abandoned
-     *
-     * @return array<string, bool|string>|null
-     */
-    public function normalizeAbandoned($abandoned): ?array
-    {
-        if (empty($abandoned)) {
-            return null;
-        }
-        $list = [];
-        foreach ($abandoned as $package) {
-            $replacement = $package->getReplacement();
-            if (empty($replacement)) {
-                $replacement = true;
-            }
-            $list[$package->getPackage()] = $replacement;
-        }
-
-        return $list;
-    }
-
-    /**
-     * @param PackageStability[] $list
-     *
-     * @return array<string, string>|null
-     */
-    public function normalizePackageStability(array $list): ?array
-    {
-        if ([] === $list) {
-            return null;
-        }
-
-        $data = [];
-        foreach ($list as $item) {
-            $data[$item->getPackage()] = $item->getStability();
-        }
-
-        return $data;
     }
 }

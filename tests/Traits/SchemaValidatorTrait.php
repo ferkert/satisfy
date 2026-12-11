@@ -14,7 +14,7 @@ trait SchemaValidatorTrait
         return $retriever->retrieve('file://' . __DIR__ . '/../../vendor/composer/satis/res/satis-schema.json');
     }
 
-    protected function validateSchema($content, \stdClass $schema): void
+    protected function validateSchema(mixed $content, \stdClass $schema): void
     {
         $validator = new Validator();
         $validator->check($content, $schema);

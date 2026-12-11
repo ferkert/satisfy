@@ -5,6 +5,9 @@ namespace Ferkert\Form\DataTransformer;
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
+/**
+ * @implements DataTransformerInterface<mixed[], string>
+ */
 class JsonTextTransformer implements DataTransformerInterface
 {
     /**

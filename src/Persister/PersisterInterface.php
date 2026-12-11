@@ -4,9 +4,18 @@ declare(strict_types=1);
 
 namespace Ferkert\Persister;
 
+/**
+ * @template T The type of the content that the persister loads and flushes
+ */
 interface PersisterInterface
 {
-    public function load();
+    /**
+     * @return T
+     */
+    public function load(): mixed;
 
-    public function flush($content): void;
+    /**
+     * @param T $content
+     */
+    public function flush(mixed $content): void;
 }

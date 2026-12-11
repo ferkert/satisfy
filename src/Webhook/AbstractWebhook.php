@@ -19,6 +19,9 @@ abstract class AbstractWebhook
     {
     }
 
+    /**
+     * @return $this
+     */
     public function setSecret(?string $secret): self
     {
         $this->secret = $secret;
@@ -76,6 +79,9 @@ abstract class AbstractWebhook
      */
     abstract protected function getRepository(Request $request): RepositoryInterface;
 
+    /**
+     * @param string[] $urls Patterns of the repository URL, see getUrlPattern() of the webhooks
+     */
     protected function findRepository(array $urls): ?RepositoryInterface
     {
         foreach ($urls as $url) {

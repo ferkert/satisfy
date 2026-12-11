@@ -6,6 +6,9 @@ use Ferkert\Exception\MissingConfigException;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 
+/**
+ * @implements PersisterInterface<string>
+ */
 class FilePersister implements PersisterInterface
 {
     public function __construct(
@@ -81,7 +84,7 @@ class FilePersister implements PersisterInterface
      *
      * @throws IOException
      */
-    protected function checkPermissions()
+    protected function checkPermissions(): void
     {
         if (file_exists($this->filename)) {
             if (!is_writable($this->filename)) {

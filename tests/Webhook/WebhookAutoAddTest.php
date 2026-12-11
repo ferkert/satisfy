@@ -4,7 +4,6 @@ namespace Ferkert\Tests\Webhook;
 
 use Ferkert\Process\ProcessFactory;
 use Ferkert\Runner\SatisBuildRunner;
-use Ferkert\Service\Manager;
 use Ferkert\Tests\Traits\VfsTrait;
 use Ferkert\Webhook\GiteaWebhook;
 use Ferkert\Webhook\GithubWebhook;
@@ -67,14 +66,9 @@ class WebhookAutoAddTest extends KernelTestCase
     {
         $container = self::getContainer();
         // the service as config/services.yaml defines it, with auto_add_repo enabled
-        $webhook = new GitlabWebhook(
-            $container->get(Manager::class),
-            $container->get('event_dispatcher'),
-            $container->getParameter('gitlab.secret'),
-            true,
-            $container->getParameter('gitlab.auto_add_repo_type'),
-            $container->getParameter('gitlab.prefer_ssh_url_type'),
-        );
+        /** @var GitlabWebhook $webhook */
+        $webhook = $container->get(GitlabWebhook::class);
+        $webhook->setAutoAdd(true);
 
         $request = Request::create(
             '',
