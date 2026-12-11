@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
 use Composer\Package\CompletePackage;
-use Playbloom\Service\PackageMetadata;
+use Ferkert\Service\PackageMetadata;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Tests\Controller;
+namespace Ferkert\Tests\Controller;
 
+use Ferkert\Controller\IndexController;
 use org\bovigo\vfs\vfsStream;
-use Playbloom\Controller\IndexController;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;

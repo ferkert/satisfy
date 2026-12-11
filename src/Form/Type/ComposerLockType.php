@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Form\Type;
+namespace Ferkert\Form\Type;
 
-use Playbloom\Validator\Constraints\ComposerLock;
+use Ferkert\Validator\Constraints\ComposerLock;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Form\FormBuilderInterface;

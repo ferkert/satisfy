@@ -1,15 +1,15 @@
 <?php
 
-namespace Playbloom\Tests\Webhook;
+namespace Ferkert\Tests\Webhook;
 
+use Ferkert\Process\ProcessFactory;
+use Ferkert\Runner\SatisBuildRunner;
+use Ferkert\Service\Manager;
+use Ferkert\Tests\Traits\VfsTrait;
+use Ferkert\Webhook\GiteaWebhook;
+use Ferkert\Webhook\GithubWebhook;
+use Ferkert\Webhook\GitlabWebhook;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Playbloom\Process\ProcessFactory;
-use Playbloom\Runner\SatisBuildRunner;
-use Playbloom\Service\Manager;
-use Playbloom\Tests\Traits\VfsTrait;
-use Playbloom\Webhook\GiteaWebhook;
-use Playbloom\Webhook\GithubWebhook;
-use Playbloom\Webhook\GitlabWebhook;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;

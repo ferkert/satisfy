@@ -1,13 +1,13 @@
 <?php
 
-namespace Playbloom\Tests\Webhook;
+namespace Ferkert\Tests\Webhook;
 
+use Ferkert\Model\Repository;
+use Ferkert\Model\RepositoryInterface;
+use Ferkert\Service\Manager;
+use Ferkert\Webhook\AbstractWebhook;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Model\Repository;
-use Playbloom\Model\RepositoryInterface;
-use Playbloom\Service\Manager;
-use Playbloom\Webhook\AbstractWebhook;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 use Symfony\Component\HttpFoundation\Request;

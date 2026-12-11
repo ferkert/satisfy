@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Form\DataTransformer;
+namespace Ferkert\Form\DataTransformer;
 
 use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;

@@ -1,13 +1,13 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Webhook\AbstractWebhook;
-use Playbloom\Webhook\BitbucketWebhook;
-use Playbloom\Webhook\DevOpsWebhook;
-use Playbloom\Webhook\GiteaWebhook;
-use Playbloom\Webhook\GithubWebhook;
-use Playbloom\Webhook\GitlabWebhook;
+use Ferkert\Webhook\AbstractWebhook;
+use Ferkert\Webhook\BitbucketWebhook;
+use Ferkert\Webhook\DevOpsWebhook;
+use Ferkert\Webhook\GiteaWebhook;
+use Ferkert\Webhook\GithubWebhook;
+use Ferkert\Webhook\GitlabWebhook;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

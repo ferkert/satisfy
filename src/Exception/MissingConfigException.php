@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Exception;
+namespace Ferkert\Exception;
 
 use Symfony\Component\Filesystem\Exception\IOException;
 

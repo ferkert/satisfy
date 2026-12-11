@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Tests\Controller;
+namespace Ferkert\Tests\Controller;
 
+use Ferkert\Tests\Traits\UserTrait;
 use org\bovigo\vfs\vfsStream;
-use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

@@ -1,6 +1,6 @@
 <?php
 
-use Playbloom\Kernel;
+use Ferkert\Kernel;
 
 require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace Playbloom\Validator;
+namespace Ferkert\Validator;
 
-use Playbloom\Model\Configuration;
+use Ferkert\Model\Configuration;
 use Symfony\Component\Filesystem\Filesystem;
 
 class EnvValidator

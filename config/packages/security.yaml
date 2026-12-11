@@ -1,12 +1,12 @@
 security:
     # https://symfony.com/doc/current/security.html#registering-the-user-hashing-passwords
     password_hashers:
-        Playbloom\Security\User: 'auto'
+        Ferkert\Security\User: 'auto'
 
     # Accounts in users.json, managed under /admin/users or with "bin/console satisfy:user:add|remove"
     providers:
         users:
-            id: Playbloom\Security\UserProvider
+            id: Ferkert\Security\UserProvider
 
     firewalls:
         # files the web server normally serves directly from public/
@@ -31,7 +31,7 @@ security:
             logout:
                 path: /logout
                 target: login
-            access_denied_handler: Playbloom\Security\AccessDeniedHandler
+            access_denied_handler: Ferkert\Security\AccessDeniedHandler
         # Composer: every other path (packages.json, p2/, include/, archives), stateless with
         # HTTP Basic, so missing or wrong credentials get a 401 instead of a redirect
         composer:
@@ -50,7 +50,7 @@ when@test:
     security:
         password_hashers:
             # the lowest cost the hashers allow, to keep the tests fast
-            Playbloom\Security\User:
+            Ferkert\Security\User:
                 algorithm: auto
                 cost: 4
                 time_cost: 3

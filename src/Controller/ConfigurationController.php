@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Form\Type\ConfigurationType;
-use Playbloom\Service\Manager;
+use Ferkert\Form\Type\ConfigurationType;
+use Ferkert\Service\Manager;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;

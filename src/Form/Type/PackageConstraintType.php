@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Form\Type;
+namespace Ferkert\Form\Type;
 
-use Playbloom\Model\PackageConstraint;
+use Ferkert\Model\PackageConstraint;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;

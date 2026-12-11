@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Tests\Traits;
+namespace Ferkert\Tests\Traits;
 
-use Playbloom\Security\User;
-use Playbloom\Security\UserStore;
+use Ferkert\Security\User;
+use Ferkert\Security\UserStore;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 

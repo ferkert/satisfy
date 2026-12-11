@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Tests\Controller;
+namespace Ferkert\Tests\Controller;
 
 use Composer\MetadataMinifier\MetadataMinifier;
 use Composer\Package\Loader\ArrayLoader;
@@ -8,10 +8,10 @@ use Composer\Package\RootPackage;
 use Composer\Satis\Builder\PackagesBuilder;
 use Composer\Satis\Builder\WebBuilder;
 use Composer\Semver\VersionParser;
+use Ferkert\Model\Configuration;
+use Ferkert\Tests\Traits\UserTrait;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Playbloom\Model\Configuration;
-use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Console\Output\NullOutput;

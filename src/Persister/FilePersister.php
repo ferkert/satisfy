@@ -1,8 +1,8 @@
 <?php
 
-namespace Playbloom\Persister;
+namespace Ferkert\Persister;
 
-use Playbloom\Exception\MissingConfigException;
+use Ferkert\Exception\MissingConfigException;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;
 

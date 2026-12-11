@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Event;
+namespace Ferkert\Event;
 
-use Playbloom\Model\RepositoryInterface;
+use Ferkert\Model\RepositoryInterface;
 use Symfony\Contracts\EventDispatcher\Event;
 
 class BuildEvent extends Event

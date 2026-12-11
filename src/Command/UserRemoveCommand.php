@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Command;
+namespace Ferkert\Command;
 
-use Playbloom\Security\UserStore;
+use Ferkert\Security\UserStore;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;

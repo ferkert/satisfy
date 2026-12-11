@@ -1,15 +1,15 @@
 <?php
 
-namespace Playbloom\Tests\Manager;
+namespace Ferkert\Tests\Manager;
 
+use Ferkert\Model\Configuration;
+use Ferkert\Persister\JsonPersister;
+use Ferkert\Service\Manager;
+use Ferkert\Tests\Traits\SchemaValidatorTrait;
+use Ferkert\Tests\Traits\VfsTrait;
 use org\bovigo\vfs\vfsStreamFile;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Model\Configuration;
-use Playbloom\Persister\JsonPersister;
-use Playbloom\Service\Manager;
-use Playbloom\Tests\Traits\SchemaValidatorTrait;
-use Playbloom\Tests\Traits\VfsTrait;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\Lock\LockFactory;

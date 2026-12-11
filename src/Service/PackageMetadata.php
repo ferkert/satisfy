@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Service;
+namespace Ferkert\Service;
 
 use Composer\MetadataMinifier\MetadataMinifier;
 use Composer\Package\CompleteAliasPackage;
@@ -8,7 +8,7 @@ use Composer\Package\CompletePackage;
 use Composer\Package\Loader\ArrayLoader;
 use Composer\Satis\Builder\PackagesBuilder;
 use Composer\Semver\Comparator;
-use Playbloom\Model\Configuration;
+use Ferkert\Model\Configuration;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**

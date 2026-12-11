@@ -1,17 +1,17 @@
 <?php
 
-namespace Playbloom\Tests\Composer\Satis\Command;
+namespace Ferkert\Tests\Composer\Satis\Command;
 
 use Composer\Satis\Console\Application;
 use Composer\Util\ErrorHandler;
+use Ferkert\Model\Configuration;
+use Ferkert\Persister\ConfigurationNormalizer;
+use Ferkert\Persister\FilePersister;
+use Ferkert\Persister\JsonPersister;
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;
 use org\bovigo\vfs\vfsStreamFile;
 use PHPUnit\Framework\AssertionFailedError;
-use Playbloom\Model\Configuration;
-use Playbloom\Persister\ConfigurationNormalizer;
-use Playbloom\Persister\FilePersister;
-use Playbloom\Persister\JsonPersister;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;

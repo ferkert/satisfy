@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Tests\Traits;
+namespace Ferkert\Tests\Traits;
 
 use JsonSchema\Uri\UriRetriever;
 use JsonSchema\Validator;

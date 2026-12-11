@@ -1,8 +1,8 @@
 <?php
 
-namespace Playbloom\Service;
+namespace Ferkert\Service;
 
-use Playbloom\Model\Repository;
+use Ferkert\Model\Repository;
 
 /**
  * Processor for uploaded composer.lock files.

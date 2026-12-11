@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Model;
+namespace Ferkert\Model;
 
 interface RepositoryInterface
 {

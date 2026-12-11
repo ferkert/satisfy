@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Webhook;
+namespace Ferkert\Webhook;
 
 use Symfony\Component\HttpFoundation\Request;
 

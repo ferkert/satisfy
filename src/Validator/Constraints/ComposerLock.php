@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Validator\Constraints;
+namespace Ferkert\Validator\Constraints;
 
 use Symfony\Component\Validator\Constraint;
 

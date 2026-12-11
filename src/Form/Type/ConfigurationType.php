@@ -1,11 +1,11 @@
 <?php
 
-namespace Playbloom\Form\Type;
+namespace Ferkert\Form\Type;
 
+use Ferkert\Form\DataTransformer\JsonTextTransformer;
+use Ferkert\Model\Configuration;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
-use Playbloom\Form\DataTransformer\JsonTextTransformer;
-use Playbloom\Model\Configuration;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;

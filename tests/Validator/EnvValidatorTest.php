@@ -1,10 +1,10 @@
 <?php
 
-namespace Playbloom\Tests\Validator;
+namespace Ferkert\Tests\Validator;
 
+use Ferkert\Validator\EnvValidator;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Validator\EnvValidator;
 
 class EnvValidatorTest extends TestCase
 {

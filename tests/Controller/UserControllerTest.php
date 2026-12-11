@@ -1,12 +1,12 @@
 <?php
 
-namespace Playbloom\Tests\Controller;
+namespace Ferkert\Tests\Controller;
 
+use Ferkert\Security\User;
+use Ferkert\Security\UserStore;
+use Ferkert\Tests\Traits\UserTrait;
 use org\bovigo\vfs\vfsStream;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Playbloom\Security\User;
-use Playbloom\Security\UserStore;
-use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;

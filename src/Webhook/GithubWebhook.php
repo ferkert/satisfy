@@ -1,15 +1,15 @@
 <?php
 
-namespace Playbloom\Webhook;
+namespace Ferkert\Webhook;
 
+use Ferkert\Model\Repository;
+use Ferkert\Model\RepositoryInterface;
 use Laminas\Diactoros\ResponseFactory;
 use Laminas\Diactoros\ServerRequestFactory;
 use Laminas\Diactoros\StreamFactory;
 use Laminas\Diactoros\UploadedFileFactory;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Design\CouplingBetweenObjects;
-use Playbloom\Model\Repository;
-use Playbloom\Model\RepositoryInterface;
 use Psr\Http\Message\RequestInterface;
 use Swop\GitHubWebHook\Event\GitHubEventFactory;
 use Swop\GitHubWebHook\Exception\GitHubWebHookException;

@@ -1,11 +1,11 @@
 <?php
 
-namespace Playbloom\Persister;
+namespace Ferkert\Persister;
 
-use Playbloom\Model\Abandoned;
-use Playbloom\Model\Configuration;
-use Playbloom\Model\PackageConstraint;
-use Playbloom\Model\PackageStability;
+use Ferkert\Model\Abandoned;
+use Ferkert\Model\Configuration;
+use Ferkert\Model\PackageConstraint;
+use Ferkert\Model\PackageStability;
 use Symfony\Component\Serializer\Encoder\JsonEncode;
 use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
 use Symfony\Component\Serializer\SerializerAwareTrait;

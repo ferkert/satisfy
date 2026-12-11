@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Model;
+namespace Ferkert\Model;
 
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Design\ExcessiveClassComplexity;

@@ -1,11 +1,11 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Form\Type\DeleteFormType;
-use Playbloom\Form\Type\UserType;
-use Playbloom\Security\User;
-use Playbloom\Security\UserStore;
+use Ferkert\Form\Type\DeleteFormType;
+use Ferkert\Form\Type\UserType;
+use Ferkert\Security\User;
+use Ferkert\Security\UserStore;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;

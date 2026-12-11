@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Validator\Constraints;
+namespace Ferkert\Validator\Constraints;
 
 use JsonSchema\Validator;
 use Symfony\Component\HttpFoundation\File\UploadedFile;

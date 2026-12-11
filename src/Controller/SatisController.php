@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Http\ProcessResponse;
-use Playbloom\Runner\SatisBuildRunner;
+use Ferkert\Http\ProcessResponse;
+use Ferkert\Runner\SatisBuildRunner;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 

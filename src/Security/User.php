@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Security;
+namespace Ferkert\Security;
 
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\CleanCode\BooleanArgumentFlag;

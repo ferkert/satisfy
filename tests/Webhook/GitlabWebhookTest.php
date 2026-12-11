@@ -1,14 +1,14 @@
 <?php
 
-namespace Playbloom\Tests\Webhook;
+namespace Ferkert\Tests\Webhook;
 
+use Ferkert\Event\BuildEvent;
+use Ferkert\Model\Repository;
+use Ferkert\Service\Manager;
+use Ferkert\Webhook\GitlabWebhook;
 use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Event\BuildEvent;
-use Playbloom\Model\Repository;
-use Playbloom\Service\Manager;
-use Playbloom\Webhook\GitlabWebhook;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Prophecy\Prophecy\ObjectProphecy;

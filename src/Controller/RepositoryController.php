@@ -1,13 +1,13 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Form\Type\ComposerLockType;
-use Playbloom\Form\Type\DeleteFormType;
-use Playbloom\Form\Type\RepositoryType;
-use Playbloom\Model\Repository;
-use Playbloom\Service\LockProcessor;
-use Playbloom\Service\Manager;
+use Ferkert\Form\Type\ComposerLockType;
+use Ferkert\Form\Type\DeleteFormType;
+use Ferkert\Form\Type\RepositoryType;
+use Ferkert\Model\Repository;
+use Ferkert\Service\LockProcessor;
+use Ferkert\Service\Manager;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;

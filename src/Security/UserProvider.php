@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Security;
+namespace Ferkert\Security;
 
 use Symfony\Component\Security\Core\Exception\UserNotFoundException;
 use Symfony\Component\Security\Core\User\InMemoryUser;

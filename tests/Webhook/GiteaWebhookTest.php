@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Tests\Webhook;
+namespace Ferkert\Tests\Webhook;
 
+use Ferkert\Event\BuildEvent;
+use Ferkert\Model\Repository;
+use Ferkert\Service\Manager;
+use Ferkert\Webhook\GiteaWebhook;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Playbloom\Event\BuildEvent;
-use Playbloom\Model\Repository;
-use Playbloom\Service\Manager;
-use Playbloom\Webhook\GiteaWebhook;
 use Prophecy\Argument;
 use Prophecy\PhpUnit\ProphecyTrait;
 use Symfony\Component\EventDispatcher\EventDispatcher;

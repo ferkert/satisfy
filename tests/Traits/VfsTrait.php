@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Tests\Traits;
+namespace Ferkert\Tests\Traits;
 
 use org\bovigo\vfs\vfsStream;
 use org\bovigo\vfs\vfsStreamDirectory;

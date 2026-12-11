@@ -1,8 +1,8 @@
 <?php
 
-namespace Playbloom\Security;
+namespace Ferkert\Security;
 
-use Playbloom\Model\Configuration;
+use Ferkert\Model\Configuration;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Filesystem\Filesystem;

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Model\Configuration;
+use Ferkert\Model\Configuration;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;

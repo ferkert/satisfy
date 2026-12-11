@@ -1,6 +1,6 @@
 <?php
 
-namespace Playbloom\Http;
+namespace Ferkert\Http;
 
 use Symfony\Component\HttpFoundation\StreamedResponse;
 

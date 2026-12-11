@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Form\Type;
+namespace Ferkert\Form\Type;
 
-use Playbloom\Model\PackageStability;
+use Ferkert\Model\PackageStability;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;

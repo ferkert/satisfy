@@ -1,12 +1,12 @@
 <?php
 
-namespace Playbloom\Webhook;
+namespace Ferkert\Webhook;
 
+use Ferkert\Model\Repository;
+use Ferkert\Model\RepositoryInterface;
+use Ferkert\Service\Manager;
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\CleanCode\BooleanArgumentFlag;
-use Playbloom\Model\Repository;
-use Playbloom\Model\RepositoryInterface;
-use Playbloom\Service\Manager;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 

@@ -1,12 +1,12 @@
 <?php
 
-namespace Playbloom\Persister;
+namespace Ferkert\Persister;
 
-use Playbloom\Model\Abandoned;
-use Playbloom\Model\PackageConstraint;
-use Playbloom\Model\PackageStability;
-use Playbloom\Model\Repository;
-use Playbloom\Model\RepositoryInterface;
+use Ferkert\Model\Abandoned;
+use Ferkert\Model\PackageConstraint;
+use Ferkert\Model\PackageStability;
+use Ferkert\Model\Repository;
+use Ferkert\Model\RepositoryInterface;
 use Symfony\Component\Serializer\Normalizer\DenormalizerInterface;
 use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 use Symfony\Component\Serializer\SerializerAwareInterface;

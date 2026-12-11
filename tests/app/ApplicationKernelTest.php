@@ -1,10 +1,10 @@
 <?php
 
-namespace Playbloom\Tests\app;
+namespace Ferkert\Tests\app;
 
+use Ferkert\Model\Configuration;
+use Ferkert\Tests\Traits\UserTrait;
 use org\bovigo\vfs\vfsStream;
-use Playbloom\Model\Configuration;
-use Playbloom\Tests\Traits\UserTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Response;

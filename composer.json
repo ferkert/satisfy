@@ -74,10 +74,10 @@
         "phpmd/phpmd": "^3.0"
     },
     "autoload": {
-        "psr-4": { "Playbloom\\": "src/" }
+        "psr-4": { "Ferkert\\": "src/" }
     },
     "autoload-dev": {
-        "psr-4": { "Playbloom\\Tests\\": "tests" }
+        "psr-4": { "Ferkert\\Tests\\": "tests" }
     },
     "scripts": {
         "post-install-cmd": [

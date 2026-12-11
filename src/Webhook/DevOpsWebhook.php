@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Webhook;
+namespace Ferkert\Webhook;
 
-use Playbloom\Model\RepositoryInterface;
-use Playbloom\Service\Manager;
+use Ferkert\Model\RepositoryInterface;
+use Ferkert\Service\Manager;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Request;
 

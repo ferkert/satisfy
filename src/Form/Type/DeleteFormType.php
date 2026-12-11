@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Form\Type;
+namespace Ferkert\Form\Type;
 
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;

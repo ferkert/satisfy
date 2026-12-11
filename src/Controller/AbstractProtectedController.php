@@ -1,9 +1,9 @@
 <?php
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
-use Playbloom\Service\Manager;
-use Playbloom\Validator\EnvValidator;
+use Ferkert\Service\Manager;
+use Ferkert\Validator\EnvValidator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 
 abstract class AbstractProtectedController extends AbstractController

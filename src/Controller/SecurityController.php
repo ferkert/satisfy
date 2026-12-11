@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Controller;
+namespace Ferkert\Controller;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;

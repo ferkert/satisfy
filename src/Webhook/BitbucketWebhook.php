@@ -1,8 +1,8 @@
 <?php
 
-namespace Playbloom\Webhook;
+namespace Ferkert\Webhook;
 
-use Playbloom\Model\RepositoryInterface;
+use Ferkert\Model\RepositoryInterface;
 use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
 

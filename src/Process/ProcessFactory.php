@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Process;
+namespace Ferkert\Process;
 
 use PHPMD\Attribute\SuppressWarnings;
 use PHPMD\Rule\Controversial\Superglobals;

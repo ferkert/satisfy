@@ -1,12 +1,12 @@
 <?php
 
-namespace Playbloom\Service;
+namespace Ferkert\Service;
 
-use Playbloom\Exception\MissingConfigException;
-use Playbloom\Model\Configuration;
-use Playbloom\Model\RepositoryInterface;
-use Playbloom\Persister\JsonPersister;
-use Playbloom\Persister\PersisterInterface;
+use Ferkert\Exception\MissingConfigException;
+use Ferkert\Model\Configuration;
+use Ferkert\Model\RepositoryInterface;
+use Ferkert\Persister\JsonPersister;
+use Ferkert\Persister\PersisterInterface;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;

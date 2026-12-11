@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Playbloom\Security;
+namespace Ferkert\Security;
 
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;

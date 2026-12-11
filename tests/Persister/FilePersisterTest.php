@@ -1,17 +1,17 @@
 <?php
 
-namespace Playbloom\Tests\Persister;
+namespace Ferkert\Tests\Persister;
 
+use Ferkert\Model\Configuration;
+use Ferkert\Model\PackageConstraint;
+use Ferkert\Model\Repository;
+use Ferkert\Model\RepositoryInterface;
+use Ferkert\Persister\ConfigurationNormalizer;
+use Ferkert\Persister\FilePersister;
+use Ferkert\Persister\JsonPersister;
+use Ferkert\Tests\Traits\SchemaValidatorTrait;
+use Ferkert\Tests\Traits\VfsTrait;
 use org\bovigo\vfs\vfsStreamFile;
-use Playbloom\Model\Configuration;
-use Playbloom\Model\PackageConstraint;
-use Playbloom\Model\Repository;
-use Playbloom\Model\RepositoryInterface;
-use Playbloom\Persister\ConfigurationNormalizer;
-use Playbloom\Persister\FilePersister;
-use Playbloom\Persister\JsonPersister;
-use Playbloom\Tests\Traits\SchemaValidatorTrait;
-use Playbloom\Tests\Traits\VfsTrait;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\PropertyInfo\Extractor\PhpDocExtractor;
