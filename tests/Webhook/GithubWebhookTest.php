@@ -108,6 +108,29 @@ class GithubWebhookTest extends TestCase
         $this->assertEquals('OK', $result);
     }
 
+    public function testAutoAddUsesTheSshUrlAndTheGitTypeByDefault(): void
+    {
+        $added = null;
+        $manager = $this->getManagerMock();
+        $manager
+            ->findByUrl(Argument::type('string'))
+            ->willReturn(null);
+        $manager
+            ->add(Argument::type(Repository::class))
+            ->will(function ($args) use (&$added) {
+                $added = $args[0];
+            });
+
+        $request = self::createRequest(file_get_contents(__DIR__ . '/../fixtures/github-push.json'));
+        $handler = new GithubWebhook($manager->reveal(), $this->getDispatcherMock()->reveal());
+        $handler->setAutoAdd(true);
+        $handler->getResponse($request);
+
+        $this->assertInstanceOf(Repository::class, $added);
+        $this->assertSame('git@github.com:Codertocat/Hello-World.git', $added->getUrl());
+        $this->assertSame('git', $added->getType());
+    }
+
     protected static function createRequest($content, string $event = 'push'): Request
     {
         if (!is_string($content)) {

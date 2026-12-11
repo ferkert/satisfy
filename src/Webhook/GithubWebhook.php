@@ -22,12 +22,17 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 class GithubWebhook extends AbstractWebhook
 {
-    /** @var string[] */
-    protected array $sourceUrls = ['git_url', 'ssh_url', 'clone_url', 'svn_url'];
+    /**
+     * Payload fields compared with the repository URLs in satis.json. The first one found is the
+     * URL of an auto-added repository; GitHub no longer serves git_url (git://).
+     *
+     * @var string[]
+     */
+    protected array $sourceUrls = ['ssh_url', 'clone_url', 'git_url', 'svn_url'];
 
     protected bool $autoAdd = false;
 
-    protected string $autoAddType = '';
+    protected string $autoAddType = 'git';
 
     /**
      * @param string[] $sourceUrls
