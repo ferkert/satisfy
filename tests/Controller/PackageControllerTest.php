@@ -208,11 +208,32 @@ class PackageControllerTest extends WebTestCase
         $this->assertSame('Not Found', $client->getResponse()->getContent());
     }
 
-    public static function invalidPaths(): array
+    /**
+     * The router matches no route for paths with "." or ".." segments, so they reach no controller at all.
+     */
+    #[DataProvider('dotSegmentPaths')]
+    public function testDotSegmentIsNotRouted(string $path): void
+    {
+        $client = $this->createUserClient();
+        $this->writePackage('library', ['1.0.0' => []]);
+        $client->catchExceptions(false);
+
+        $this->expectException(NotFoundHttpException::class);
+        $this->expectExceptionMessage('No route found');
+        $client->request('GET', str_replace('%vendor%', $this->vendor, $path));
+    }
+
+    public static function dotSegmentPaths(): array
     {
         return [
             'parent directory' => ['/packages/../%vendor%/library'],
             'parent directory as package' => ['/packages/%vendor%/..'],
+        ];
+    }
+
+    public static function invalidPaths(): array
+    {
+        return [
             'upper case' => ['/packages/%VENDOR%/LIBRARY'],
             'special characters' => ['/packages/%vendor%/library$'],
             'encoded space' => ['/packages/%vendor%/lib%20rary'],
