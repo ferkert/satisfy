@@ -100,7 +100,49 @@ A bin shortcut to Satis is already included in Satisfy. Satis writes the reposit
 
 ### Automatically build a single package using WebHooks
 
-For example, you can trigger a package generation for your BitBucket project by setting up a BitBucket webhook to connect back to [your-satis-url]/webhook/bitbucket every time you do a code push. This is more efficient than doing a full build and avoids you having to run full builds on a frequent schedule or logging in to the admin interface just to force a build.
+A webhook rebuilds only the repository that received a push. This is faster than a full build, and you do not need to run builds on a schedule or start them in the admin interface.
+
+Satisfy has endpoints for GitHub (`/webhook/github`), GitLab (`/webhook/gitlab`), Gitea (`/webhook/gitea`), Bitbucket (`/webhook/bitbucket`) and DevOps (`/webhook/devops`). They need no account, but the VCS host must be able to reach your Satisfy instance. Satisfy looks up the repository by its URL in `satis.json` and answers `400 Cannot find specified repository` if it is not there. Bitbucket webhooks are accepted only from Atlassian's IP ranges.
+
+#### GitHub
+
+1. Set a secret in `.env.local`, for example a random string from `openssl rand -hex 32`:
+
+   ```
+   GITHUB_SECRET=<random string>
+   ```
+
+2. In the GitHub repository, open *Settings → Webhooks → Add webhook* and fill in:
+   * *Payload URL*: `https://satis.example.org/webhook/github`
+   * *Content type*: `application/json`. Satisfy cannot read GitHub's default, `application/x-www-form-urlencoded`.
+   * *Secret*: the value of `GITHUB_SECRET`
+   * *Which events would you like to trigger this webhook?*: *Just the push event*
+
+On each push, Satisfy checks the signature, answers `OK` at once and then builds only this repository. GitHub sends a ping when you save the webhook; Satisfy treats it like a push, so *Recent Deliveries* shows right away whether the setup works.
+
+**Always set `GITHUB_SECRET`.** Without it, Satisfy does not check the signature, and anyone who knows the URL can start builds.
+
+The repository has to be in `satis.json` with one of the URLs GitHub sends for it, such as `git@github.com:vendor/package.git` (`ssh_url`) or `https://github.com/vendor/package.git` (`clone_url`). The parameter `github.source_urls` lists the payload fields Satisfy compares.
+
+#### Adding repositories automatically
+
+By default, a push from a repository that is not in `satis.json` is rejected. With `github.auto_add_repo` set to `true` in `config/parameters.yml`, Satisfy adds the repository and builds it:
+
+```yaml
+parameters:
+    github.auto_add_repo: true
+```
+
+* The repository is added with the type `git` (`github.auto_add_repo_type`) and the first URL from `github.source_urls` that the payload contains. By default that is the SSH URL, so the server needs an SSH key with access to the repository. For HTTPS, put `clone_url` first:
+
+  ```yaml
+  parameters:
+      github.source_urls: [ 'clone_url', 'ssh_url', 'git_url', 'svn_url' ]
+  ```
+
+* Anyone who can send a valid webhook can add repositories this way. Enable it only together with `GITHUB_SECRET`.
+
+The defaults of these parameters are in `config/services.yaml`; `config/parameters.yml` overrides them (see [Application configuration](#application-configuration)).
 
 ## Frontend
 
